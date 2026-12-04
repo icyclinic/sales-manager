@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sales Manager</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1a3a"><link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -79,6 +80,9 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
 .auth:not([data-m=signup]) [data-b]{display:none}.auth:not([data-m=join]) [data-j]{display:none}
 #authTabs button{padding:8px 11px}
 .auth:not([data-m=login]) [data-l]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 14px;font-weight:600;cursor:pointer}.chip b{color:var(--blue);margin-left:4px}.chip:hover{border-color:var(--blue);background:var(--blue-s)}
+.result{padding:14px;border-radius:12px;font-weight:700;margin-bottom:16px;background:var(--bg);color:var(--mute)}.result.ok{background:var(--green-s);color:var(--green)}.result.short{background:#fde8e6;color:var(--red)}.result.over{background:#fff3d6;color:#8a5a00}
+#sync{position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:40;background:#f59e0b;color:#fff;border-radius:99px;padding:6px 14px;font-weight:700;font-size:.82rem;display:none}#sync.show{display:block}
 @media(max-width:820px){.auth{grid-template-columns:1fr}.pitch{padding:26px 22px;gap:14px}.pitch h1{font-size:1.9rem}.tape{display:none}}
 /* ===== 4. RESPONSIVE: tablet, then phone (sidebar becomes bottom tab bar) ===== */
 @media(max-width:980px){.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}}
@@ -118,7 +122,7 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
  <main>
   <!-- DASHBOARD -->
   <section class="view" id="v-dashboard">
-   <div class="top"><div><h1>Dashboard</h1><p id="todayLabel"></p></div><a class="btn" href="#record">+ Record Sale</a></div>
+   <div class="top"><div><h1>Dashboard</h1><p id="todayLabel"></p></div><div class="row"><button class="btn ghost" id="shareDay" type="button">Share on WhatsApp</button><a class="btn" href="#record">+ Record Sale</a></div></div>
    <div class="grid stats" id="stats"></div>
    <div class="grid two">
     <div class="card"><h2>Sales, last 7 days</h2><div id="dashChart"></div></div>
@@ -131,8 +135,10 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
   <section class="view" id="v-record">
    <div class="top"><div><h1>Record Sale</h1><p>Takes about five seconds.</p></div></div>
    <form class="card form" id="saleForm" autocomplete="off">
+    <div class="field" id="chipsBox" hidden><label>Quick services (tap to fill)</label><div id="chips" class="chips"></div></div>
     <div class="field"><label for="fDate">Date</label><input type="date" id="fDate" required></div>
     <div class="field"><label for="fService">Service</label><input id="fService" list="services" placeholder="e.g. Photocopy" required><datalist id="services"></datalist></div>
+    <div class="field"><label for="fQty">Quantity</label><input id="fQty" type="number" min="1" value="1" inputmode="numeric"></div>
     <div class="field"><label for="fAmount" id="amtLabel">Amount paid</label><input id="fAmount" type="number" min="1" step="any" inputmode="decimal" placeholder="0" required></div>
     <div class="field"><label>Payment method</label>
      <div class="seg"><label><input type="radio" name="method" value="Cash" checked><span>Cash</span></label><label><input type="radio" name="method" value="Transfer"><span>Transfer</span></label></div></div>
@@ -167,6 +173,22 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
    <div class="card" style="margin-top:16px"><div class="scroll"><table><thead><tr><th>Period</th><th class="num">Sales</th><th class="num">Cash</th><th class="num">Transfer</th><th class="num">Total</th></tr></thead><tbody id="repBody"></tbody></table></div></div>
   </section>
 
+  <!-- CLOSE THE DAY -->
+  <section class="view" id="v-close">
+   <div class="top"><div><h1>Close the day</h1><p>Count the till, compare it with the sales, then lock in the day.</p></div></div>
+   <div class="grid two">
+    <div class="card"><div class="field"><label for="cDate">Day</label><input type="date" id="cDate"></div>
+     <div id="cExpected" class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px"></div>
+     <div class="field"><label for="cCash">Cash counted in the till</label><input type="number" id="cCash" min="0" step="any" placeholder="0"></div>
+     <div class="field"><label for="cTr">Transfers received (check your bank or POS app)</label><input type="number" id="cTr" min="0" step="any" placeholder="0"></div>
+     <div id="cResult" class="result"></div>
+     <div class="field"><label for="cNote">Note (optional)</label><input id="cNote" placeholder="e.g. paid for ink from the till"></div>
+     <div class="row"><button class="btn" id="cSave" type="button">Close the day</button><button class="btn ghost" id="cShare" type="button">Share on WhatsApp</button></div></div>
+    <div class="card"><h2>Sales that day, by employee</h2><div id="cBy"></div></div>
+   </div>
+   <div class="card" style="margin-top:16px"><h2>Recent closings</h2><div class="scroll"><table><thead><tr><th>Day</th><th class="num">Expected</th><th class="num">Counted</th><th class="num">Difference</th><th>Note</th></tr></thead><tbody id="cHist"></tbody></table></div></div>
+  </section>
+
   <!-- SETTINGS -->
   <section class="view" id="v-settings">
    <div class="top"><div><h1>Settings</h1><p>Saved automatically on this device.</p></div></div>
@@ -180,10 +202,17 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
    <div class="card form" style="margin-top:16px"><h2>Employees</h2><p style="color:var(--mute);margin:0 0 14px">Give employees this code. On the sign-in page they choose “Join with code”, enter it and make their own login. They can record sales but can’t see reports, settings or other people’s sales.</p>
     <div class="field"><label>Employee code</label><input id="bizCode" readonly></div><div id="team"></div>
    </div>
+   <div class="card form" style="margin-top:16px"><h2>Quick services</h2><p style="color:var(--mute);margin:0 0 14px">These become one-tap buttons on the Record Sale page, so employees can record a sale in seconds.</p>
+    <div id="svList"></div>
+    <div class="field"><label for="svName">Service name</label><input id="svName" placeholder="e.g. Photocopy"></div>
+    <div class="field"><label for="svPrice">Price</label><input id="svPrice" type="number" min="1" step="any" placeholder="0"></div>
+    <button class="btn" id="svAdd" type="button">Add service</button>
+   </div>
   </section>
  </main>
 </div>
 <nav class="bottom" id="bottomNav"></nav>
+<div id="sync" role="status"></div>
 <div id="toast" role="status"></div>
 
 <dialog id="editDlg"><form method="dialog" id="editForm"><h2>Edit transaction</h2>
@@ -318,12 +347,12 @@ function renderChrome() {   // things shown on every page
   $('#amtLabel').textContent = `Amount paid (${settings.currency})`;
   $('#services').innerHTML = [...new Set(tx.map(x => x.service))].sort().map(s => `<option value="${esc(s)}">`).join('');
 }
-const refresh = () => { renderChrome(); renderDashboard(); renderTransactions(); renderReports(); };
+const refresh = () => { renderChrome(); renderDashboard(); renderTransactions(); renderReports(); renderChips(); renderClose(); };
 
 /* ===== F. NAVIGATION: the URL hash (#dashboard) decides which page is visible ===== */
 const PAGES = [['dashboard', 'Dashboard', '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'],
   ['record', 'Record Sale', '<path d="M12 5v14M5 12h14"/>'], ['transactions', 'Transactions', '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'],
-  ['reports', 'Reports', '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'], ['settings', 'Settings', '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/>']];
+  ['reports', 'Reports', '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'], ['close', 'Close Day', '<path d="M20 6 9 17l-5-5"/>'], ['settings', 'Settings', '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/>']];
 const link = (p, cls = '') => `<a href="#${p[0]}" data-p="${p[0]}" class="${cls}"><svg viewBox="0 0 24 24">${p[2]}</svg>${p[1]}</a>`;
 const isOwner = () => session.role !== 'staff';   // employees are created with role 'staff'
 const allowed = () => isOwner() ? PAGES : PAGES.filter(p => ['record', 'transactions'].includes(p[0]));   // what each role may open
@@ -418,24 +447,48 @@ const SUPABASE_URL = 'https://asojtxdrdwstnegvtaou.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_KHaF4v6vHCj5y1J2qYKOzA_ss-kbiVA';   // public key: safe in the browser; the database rules protect the data
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// persist() compares the in-memory list `tx` with what the database holds and sends only the differences.
+// persist() compares the in-memory list `tx` with what the database holds and queues the differences in an "outbox".
+// The outbox is also saved on this device, so sales recorded offline are sent when the connection returns.
 const isUuid = s => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(s);
-let synced = new Map();   // id -> JSON text of each row as the database has it
+const mine = k => 'sm_' + k + '_' + (session ? session.id : 'x');   // storage keys are per person
+let synced = new Map(), outbox = [], flushing = false;
 const toRow = t => ({ id: t.id, business_id: session.biz, user_id: t.uid || session.id, recorded_by: t.by || session.name, sale_date: t.date, service: t.service, amount: t.amount, method: t.method });
-let syncing = Promise.resolve();
+const fromRow = r => ({ id: r.id, date: r.sale_date, service: r.service, amount: Number(r.amount), method: r.method, by: r.recorded_by, uid: r.user_id });
+const netErr = e => !navigator.onLine || /fetch|network|load failed/i.test((e && e.message) || '');
+function showSync() {
+  const el = $('#sync'), n = outbox.length;
+  el.textContent = !navigator.onLine ? 'Offline' + (n ? ` · ${n} to sync` : '') : n ? `Syncing ${n}…` : '';
+  el.classList.toggle('show', !!el.textContent);
+}
 function persist() {
   tx.forEach(t => { if (!isUuid(t.id)) t.id = crypto.randomUUID(); });
   const snap = new Map(tx.map(t => [t.id, JSON.stringify(t)]));
-  const add = tx.filter(t => !synced.has(t.id)), upd = tx.filter(t => synced.has(t.id) && synced.get(t.id) !== snap.get(t.id)), del = [...synced.keys()].filter(id => !snap.has(id));
-  synced = snap;
-  syncing = syncing.then(async () => {
-    try {
-      for (let i = 0; i < add.length; i += 500) { const { error } = await db.from('sm_transactions').insert(add.slice(i, i + 500).map(toRow)); if (error) throw error; }
-      for (const t of upd) { const { error } = await db.from('sm_transactions').update({ sale_date: t.date, service: t.service, amount: t.amount, method: t.method }).eq('id', t.id); if (error) throw error; }
-      for (let i = 0; i < del.length; i += 100) { const { error } = await db.from('sm_transactions').delete().in('id', del.slice(i, i + 100)); if (error) throw error; }
-    } catch (e) { toast('Not saved online: ' + (e.message || e)); }
+  tx.forEach(t => {
+    if (!synced.has(t.id)) outbox.push({ op: 'add', t: { ...t } });
+    else if (synced.get(t.id) !== snap.get(t.id)) outbox.push({ op: 'upd', id: t.id, t: { ...t } });
   });
+  [...synced.keys()].forEach(id => { if (!snap.has(id)) outbox.push({ op: 'del', id }); });
+  synced = snap; save(mine('cache'), tx); save(mine('outbox'), outbox); showSync(); flush();
 }
+async function flush() {   // send queued changes in batches; stop quietly if the connection drops
+  if (flushing || !outbox.length || !navigator.onLine) return;
+  flushing = true;
+  try {
+    while (outbox.length) {
+      const kind = outbox[0].op, cap = kind === 'add' ? 500 : kind === 'del' ? 50 : 1; let n = 1;
+      while (n < cap && outbox[n] && outbox[n].op === kind) n++;
+      const batch = outbox.slice(0, n), q = db.from('sm_transactions');
+      const { error } = kind === 'add' ? await q.insert(batch.map(o => toRow(o.t)))
+        : kind === 'del' ? await q.delete().in('id', batch.map(o => o.id))
+        : await q.update({ sale_date: batch[0].t.date, service: batch[0].t.service, amount: batch[0].t.amount, method: batch[0].t.method }).eq('id', batch[0].id);
+      if (error && netErr(error)) break;   // connection dropped: keep the rest for later
+      if (error && error.code !== '23505') toast('One change could not be saved: ' + error.message);   // 23505 = it was already saved
+      outbox.splice(0, n); save(mine('outbox'), outbox); showSync();
+    }
+  } catch (e) {}
+  flushing = false; showSync();
+}
+addEventListener('online', () => { showSync(); flush(); }); addEventListener('offline', showSync);
 
 let authMode = 'login';
 function setMode(m) {
@@ -474,24 +527,41 @@ $('#authForm').addEventListener('submit', async e => {
   finally { btn.disabled = false; }
 });
 
-async function enter() {   // after login: load this person's business, settings and sales, then show the app
-  const { data: { user } } = await db.auth.getUser(); if (!user) return;
-  const { data: p, error } = await db.from('sm_profiles').select('name, role, business_id, sm_businesses(name, currency, date_format)').eq('user_id', user.id).maybeSingle();
-  if (error) throw error;
-  if (!p) { await db.auth.signOut(); $('#authErr').textContent = 'This login has no business yet. Use “Create account” or “Join with code”.'; return; }
-  const b = p.sm_businesses;
-  session = { id: user.id, name: p.name, role: p.role, biz: p.business_id, business: b.name };
-  settings = { business: b.name, currency: b.currency, dateFormat: b.date_format, confirmDelete: load('sm_confirm_' + user.id, 'yes') };
-  tx = [];
+async function loadSales() {
+  const out = [];
   for (let from = 0; ; from += 1000) {   // the database returns 1000 rows at a time
-    const { data, error: e3 } = await db.from('sm_transactions').select('*').order('sale_date', { ascending: false }).range(from, from + 999);
-    if (e3) throw e3;
-    tx.push(...data.map(r => ({ id: r.id, date: r.sale_date, service: r.service, amount: Number(r.amount), method: r.method, by: r.recorded_by, uid: r.user_id })));
+    const { data, error } = await db.from('sm_transactions').select('*').order('sale_date', { ascending: false }).range(from, from + 999);
+    if (error) throw error;
+    out.push(...data.map(fromRow));
     if (data.length < 1000) break;
   }
-  synced = new Map(tx.map(t => [t.id, JSON.stringify(t)]));
+  return out;
+}
+async function enter() {   // after login: load business, settings and sales (or the copy saved on this device if offline), then show the app
+  const { data: { session: auth } } = await db.auth.getSession(); const user = auth && auth.user; if (!user) return;
+  const boot = 'sm_boot_' + user.id; let p = null;
+  try {
+    const r = await db.from('sm_profiles').select('name, role, business_id, sm_businesses(name, currency, date_format, services)').eq('user_id', user.id).maybeSingle();
+    if (r.error) throw r.error;
+    if (!r.data) { await db.auth.signOut(); $('#authErr').textContent = 'This login has no business yet. Use “Create account” or “Join with code”.'; return; }
+    p = r.data; save(boot, p);
+  } catch (e) { p = load(boot, null); if (!p || !netErr(e)) throw e; }   // offline: use the copy saved last time
+  const b = p.sm_businesses;
+  session = { id: user.id, name: p.name, role: p.role, biz: p.business_id, business: b.name };
+  quick = b.services || [];
+  settings = { business: b.name, currency: b.currency, dateFormat: b.date_format, confirmDelete: load('sm_confirm_' + user.id, 'yes') };
+  outbox = load(mine('outbox'), []);
+  let list = null;
+  try { await flush(); list = await loadSales(); } catch (e) { if (!netErr(e)) throw e; }
+  if (list) outbox.forEach(o => {   // put not-yet-sent changes on top of what the database returned
+    if (o.op === 'add') list.unshift({ ...o.t }); else if (o.op === 'del') list = list.filter(t => t.id !== o.id);
+    else { const t = list.find(x => x.id === o.id); if (t) Object.assign(t, o.t); }
+  });
+  tx = list || load(mine('cache'), []);
+  synced = new Map(tx.map(t => [t.id, JSON.stringify(t)])); save(mine('cache'), tx); showSync();
+  closings = []; if (isOwner()) loadClosings();
   $('#av').textContent = session.name.charAt(0).toUpperCase(); $('#uName').textContent = session.name + (isOwner() ? ' · Owner' : ' · Staff');
-  $('#auth').hidden = true; $('#app').hidden = false; $('#authForm').reset(); $('#fDate').value = today();
+  $('#auth').hidden = true; $('#app').hidden = false; $('#authForm').reset(); $('#fDate').value = today(); $('#cDate').value = today();
   buildNav(); document.body.classList.toggle('staff', !isOwner());
   if (!allowed().map(p => p[0]).includes(location.hash.slice(1))) location.hash = '#' + allowed()[0][0];
   refresh(); route();
@@ -578,9 +648,83 @@ $('#npSave').onclick = async () => {
   $('#npDlg').close(); $('#npPass').value = ''; toast('Password updated ✓'); enter().catch(() => {});
 };
 
+/* ===== M. QUICK SERVICES, CLOSE THE DAY, WHATSAPP ===== */
+let quick = [], closings = [], unit = null;   // unit = price of the tapped quick service (so Quantity can multiply it)
+const day = d => tx.filter(t => t.date === d);
+const byMethod = (list, m) => sum(list.filter(t => t.method === m));
+
+function renderChips() {   // tap buttons on Record Sale + the editable list in Settings
+  $('#chipsBox').hidden = !quick.length;
+  $('#chips').innerHTML = quick.map((s, i) => `<button type="button" class="chip" data-i="${i}">${esc(s.name)} <b>${money(s.price)}</b></button>`).join('');
+  $('#svList').innerHTML = quick.length ? quick.map((s, i) => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(s.name)}</b> · ${money(s.price)}</span><button class="btn ghost sm" data-sv="${i}" style="color:var(--red)">Remove</button></div>`).join('') + '<div style="height:16px"></div>' : '<p class="empty" style="padding:6px 0 16px">No quick services yet.</p>';
+}
+const setAmount = () => { if (unit) $('#fAmount').value = unit * Math.max(1, parseInt($('#fQty').value) || 1); };
+$('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const s = quick[b.dataset.i]; unit = s.price; $('#fService').value = s.name; setAmount(); });
+$('#fQty').addEventListener('input', setAmount);
+$('#fAmount').addEventListener('input', () => { unit = null; });   // typing your own amount switches auto-pricing off
+$('#fService').addEventListener('input', () => { unit = null; });
+$('#saleForm').addEventListener('submit', () => { unit = null; });
+async function saveServices() {
+  const { error } = await db.from('sm_businesses').update({ services: quick }).eq('id', session.biz);
+  if (error) toast('Could not save services: ' + error.message);
+  renderChips();
+}
+$('#svAdd').onclick = () => {
+  const name = $('#svName').value.trim(), price = parseFloat($('#svPrice').value);
+  if (!name || !(price > 0)) return toast('Enter a name and a price');
+  quick.push({ name, price }); $('#svName').value = ''; $('#svPrice').value = ''; saveServices();
+};
+$('#svList').addEventListener('click', e => { const b = e.target.closest('[data-sv]'); if (!b) return; quick.splice(b.dataset.sv, 1); saveServices(); });
+
+async function loadClosings() {
+  const { data, error } = await db.from('sm_closings').select('*').order('close_date', { ascending: false }).limit(14);
+  if (error) return;
+  closings = data.map(c => ({ ...c, expected_cash: +c.expected_cash, expected_transfer: +c.expected_transfer, counted_cash: +c.counted_cash, counted_transfer: +c.counted_transfer }));
+  renderClose();
+}
+function renderClose() {   // expected money comes from saved sales; the owner types what was actually counted
+  if (!session || !isOwner()) return;
+  const d = $('#cDate').value || today(), list = day(d), ec = byMethod(list, 'Cash'), et = byMethod(list, 'Transfer');
+  $('#cExpected').innerHTML = statCard('Cash sales', money(ec)) + statCard('Transfer sales', money(et));
+  const by = {}; list.forEach(t => { const k = t.by || 'Unassigned'; (by[k] = by[k] || { n: 0, v: 0 }).n++; by[k].v += t.amount; });
+  $('#cBy').innerHTML = Object.keys(by).length ? `<table style="min-width:0">${Object.entries(by).map(([k, s]) => `<tr><td>${esc(k)}</td><td class="num">${s.n} sales</td><td class="num"><b>${money(s.v)}</b></td></tr>`).join('')}</table>` : '<div class="empty">No sales on this day.</div>';
+  const cc = $('#cCash').value, ct = $('#cTr').value, el = $('#cResult');
+  if (cc === '' && ct === '') { el.className = 'result'; el.textContent = 'Enter what you counted to see the difference.'; }
+  else {
+    const diff = (parseFloat(cc) || 0) + (parseFloat(ct) || 0) - ec - et;
+    el.className = 'result ' + (diff === 0 ? 'ok' : diff < 0 ? 'short' : 'over');
+    el.textContent = diff === 0 ? 'Balanced. Everything adds up ✓' : diff < 0 ? `Short by ${money(-diff)}` : `Over by ${money(diff)}`;
+  }
+  $('#cHist').innerHTML = closings.length ? closings.map(c => {
+    const e = c.expected_cash + c.expected_transfer, k = c.counted_cash + c.counted_transfer, df = k - e;
+    return `<tr><td>${fmtDate(c.close_date)}</td><td class="num">${money(e)}</td><td class="num">${money(k)}</td><td class="num" style="color:${df < 0 ? 'var(--red)' : 'var(--green)'}"><b>${df === 0 ? 'Balanced' : (df > 0 ? '+' : '−') + money(Math.abs(df))}</b></td><td>${esc(c.note || '')}</td></tr>`;
+  }).join('') : '<tr><td colspan="5" class="empty">No days closed yet.</td></tr>';
+}
+['#cDate', '#cCash', '#cTr'].forEach(s => $(s).addEventListener('input', renderClose));
+$('#cSave').onclick = async () => {
+  if ($('#cCash').value === '' && $('#cTr').value === '') return toast('Enter what you counted first');
+  if (outbox.length) return toast('Some sales are still waiting to sync. Try again when you are online.');
+  const d = $('#cDate').value || today(), list = day(d);
+  const { error } = await db.from('sm_closings').upsert({ business_id: session.biz, close_date: d, expected_cash: byMethod(list, 'Cash'), expected_transfer: byMethod(list, 'Transfer'), counted_cash: parseFloat($('#cCash').value) || 0, counted_transfer: parseFloat($('#cTr').value) || 0, note: $('#cNote').value.trim() || null, closed_by: session.name }, { onConflict: 'business_id,close_date' });
+  if (error) return toast('Could not save: ' + error.message);
+  toast('Day closed ✓'); loadClosings();
+};
+addEventListener('hashchange', () => { if (session && isOwner() && location.hash === '#close') loadClosings(); });
+
+const share = text => window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');   // opens WhatsApp with the message ready to send
+$('#shareDay').onclick = () => {
+  const t = day(today()), by = {}; t.forEach(x => { const k = x.by || 'Unassigned'; by[k] = (by[k] || 0) + x.amount; });
+  share(`${settings.business}: sales for ${longDay(today())}\nTotal: ${money(sum(t))} (${t.length} sales)\nCash: ${money(byMethod(t, 'Cash'))}\nTransfer: ${money(byMethod(t, 'Transfer'))}` + (Object.keys(by).length ? '\n' + Object.entries(by).map(([k, v]) => `${k}: ${money(v)}`).join('\n') : ''));
+};
+$('#cShare').onclick = () => {
+  const d = $('#cDate').value || today(), list = day(d), ec = byMethod(list, 'Cash'), et = byMethod(list, 'Transfer'), cc = parseFloat($('#cCash').value) || 0, ct = parseFloat($('#cTr').value) || 0, diff = cc + ct - ec - et;
+  share(`${settings.business}: day closed ${fmtDate(d)}\nExpected: ${money(ec + et)} (cash ${money(ec)}, transfer ${money(et)})\nCounted: ${money(cc + ct)} (cash ${money(cc)}, transfer ${money(ct)})\n` + (diff === 0 ? 'Balanced ✓' : diff < 0 ? `Short by ${money(-diff)}` : `Over by ${money(diff)}`));
+};
+
 /* ===== START: log straight in if there is already a saved login ===== */
 setMode('login');
 db.auth.getSession().then(({ data }) => { if (data.session) enter().catch(() => { $('#app').hidden = true; }); });
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));   // lets the app open offline
 </script>
 </body>
 </html>
