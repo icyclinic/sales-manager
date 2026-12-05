@@ -564,13 +564,14 @@ async function enter() {   // after login: load business, settings and sales (or
   synced = new Map(tx.map(t => [t.id, JSON.stringify(t)])); save(mine('cache'), tx); showSync();
   closings = []; if (isOwner()) loadClosings();
   $('#av').textContent = session.name.charAt(0).toUpperCase(); $('#uName').textContent = session.name + (isOwner() ? ' · Owner' : ' · Staff');
+  $('#uName2').textContent = session.name;
   $('#auth').hidden = true; $('#app').hidden = false; $('#authForm').reset(); $('#fDate').value = today(); $('#cDate').value = today();
   buildNav(); document.body.classList.toggle('staff', !isOwner());
   if (!allowed().map(p => p[0]).includes(location.hash.slice(1))) location.hash = '#' + allowed()[0][0];
   refresh(); route();
 }
 async function logout() { await db.auth.signOut(); location.hash = ''; $('#app').hidden = true; $('#auth').hidden = false; setMode('login'); }
-$('#logout').onclick = logout; $('#logout2').onclick = logout;
+$('#logout').onclick = logout; $('#logout2').onclick = logout; $('#logout3').onclick = logout;
 
 /* ===== K. PAST SALES: CSV import and opening balance ===== */
 function parseCSV(text) {   // small CSV reader that understands "quoted, values"
