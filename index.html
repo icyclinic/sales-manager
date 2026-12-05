@@ -107,7 +107,7 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
 <form id="authForm"><h2 id="authTitle">Welcome back</h2>
 <div class="field" data-b><label for="aBiz">Business name</label><input id="aBiz" placeholder="e.g. Grace Print & Browse"></div>
 <div class="field" data-s><label for="aName">Your name</label><input id="aName" autocomplete="name"></div>
-<div class="field" data-j><label for="aCode">Employee code (from your manager)</label><input id="aCode" autocomplete="off"></div>
+<div class="field" data-j><label for="aCode">Employee code (from your manager)</label><input id="aCode" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="e.g. K7P3QX"></div>
 <div class="field"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" required></div>
 <div class="field"><label for="aPass">Password</label><input id="aPass" type="password" minlength="6" autocomplete="current-password" required></div>
 <p data-l style="margin:-8px 0 14px;text-align:right"><a href="#" id="forgot" style="color:var(--blue);font-weight:600;font-size:.88rem">Forgot password?</a></p>
@@ -194,7 +194,7 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
 
   <!-- SETTINGS -->
   <section class="view" id="v-settings">
-   <div class="top"><div><h1>Settings</h1><p>Saved automatically on this device.</p></div></div>
+   <div class="top"><div><h1>Settings</h1><p>Changes are saved to your account.</p></div></div>
    <div class="card form">
     <div class="field"><label for="sBiz">Business name</label><input id="sBiz"></div>
     <div class="field"><label for="sCur">Currency</label><select id="sCur"><option value="₦">Nigerian naira (₦)</option><option value="$">US dollar ($)</option><option value="£">Pound (£)</option><option value="€">Euro (€)</option></select></div>
@@ -202,8 +202,12 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
     <div class="field"><label for="sConfirm">Ask before deleting</label><select id="sConfirm"><option value="yes">Yes, always confirm</option><option value="no">No, delete straight away</option></select></div>
     <div class="row"><button class="btn ghost" id="logout2" type="button">Log out</button><button class="btn danger" id="clearAll" type="button">Clear all sales</button></div>
    </div>
-   <div class="card form" style="margin-top:16px"><h2>Employees</h2><p style="color:var(--mute);margin:0 0 14px">Give employees this code. On the sign-in page they choose “Join with code”, enter it and make their own login. They can record sales but can’t see reports, settings or other people’s sales.</p>
-    <div class="field"><label>Employee code</label><input id="bizCode" readonly></div><div id="team"></div>
+   <div class="card form" style="margin-top:16px"><h2>Employees</h2><p style="color:var(--mute);margin:0 0 14px">Create a code for each employee. They choose “Join with code” on the sign-in page and enter it. Each code works once and expires after 7 days. Employees can record sales but can’t see reports, settings or other people’s sales.</p>
+    <div class="field"><label for="invName">Employee name</label><input id="invName" placeholder="e.g. Tunde"></div>
+    <button class="btn" id="invAdd" type="button">Create code</button>
+    <div id="invList" style="margin-top:16px"></div>
+    <h2 style="margin-top:20px">Joined employees</h2>
+    <div id="team"></div>
    </div>
    <div class="card form" style="margin-top:16px"><h2>Quick services</h2><p style="color:var(--mute);margin:0 0 14px">These become one-tap buttons on the Record Sale page, so employees can record a sale in seconds.</p>
     <div id="svList"></div>
@@ -344,7 +348,7 @@ function renderReports() {
   $('#repBody').innerHTML = g.map(x => `<tr><td>${x.label}</td><td class="num">${x.list.length}</td><td class="num">${money(sum(x.list.filter(t => t.method === 'Cash')))}</td><td class="num">${money(sum(x.list.filter(t => t.method === 'Transfer')))}</td><td class="num"><b>${money(sum(x.list))}</b></td></tr>`).join('');
   return { g, all };
 }
-function renderSettings() { renderTeam(); $('#sBiz').value = settings.business; $('#sCur').value = settings.currency; $('#sDate').value = settings.dateFormat; $('#sConfirm').value = settings.confirmDelete; }
+function renderSettings() { renderTeam(); renderInvites(); $('#sBiz').value = settings.business; $('#sCur').value = settings.currency; $('#sDate').value = settings.dateFormat; $('#sConfirm').value = settings.confirmDelete; }
 function renderChrome() {   // things shown on every page
   $('#bizName').textContent = settings.business; document.title = settings.business + ' · Sales Manager';
   $('#amtLabel').textContent = `Amount paid (${settings.currency})`;
@@ -622,7 +626,6 @@ $('#obForm').addEventListener('submit', () => {   // one saved entry per payment
   persist(); refresh(); toast('Opening balance saved ✓');
 });
 async function renderTeam() {   // owner sees the employee code and who has joined
-  $('#bizCode').value = session.biz;
   const { data } = await db.from('sm_profiles').select('user_id, name').eq('business_id', session.biz).eq('role', 'staff');
   $('#team').innerHTML = data && data.length ? data.map(u => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(u.name)}</b><button class="btn ghost sm" data-rm="${u.user_id}" style="color:var(--red)">Remove</button></div>`).join('') + '<div style="height:16px"></div>' : '<p class="empty" style="padding:6px 0 16px">No employees yet.</p>';
 }
@@ -634,6 +637,25 @@ $('#team').addEventListener('click', async e => {
 });
 
 /* ===== L. FORGOT PASSWORD: email a reset link, then let the person choose a new password ===== */
+async function renderInvites() {   // owner sees codes that are still unused and not expired
+  const { data, error } = await db.from('sm_invites').select('code, label, expires_at').is('used_by', null).order('created_at', { ascending: false });
+  if (error) return;
+  const live = data.filter(i => new Date(i.expires_at) > new Date());
+  $('#invList').innerHTML = live.length ? live.map(i => `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span><b>${esc(i.label)}</b><br><small style="color:var(--mute)">Expires ${fmtDate(i.expires_at.slice(0, 10))}</small></span><span style="display:flex;gap:10px;align-items:center"><code style="font-size:1.1rem;font-weight:800;letter-spacing:.12em">${esc(i.code)}</code><button class="btn ghost sm" data-inv="${esc(i.code)}" style="color:var(--red)">Cancel</button></span></div>`).join('') : '<p class="empty" style="padding:6px 0">No unused codes.</p>';
+}
+$('#invAdd').onclick = async () => {
+  const label = $('#invName').value.trim();
+  if (!label) return toast('Enter the employee’s name');
+  const { data, error } = await db.rpc('sm_create_invite', { emp_label: label });   // runs the database function and returns the new code
+  if (error) return toast(error.message);
+  $('#invName').value = ''; renderInvites(); toast('Code created: ' + data);
+};
+$('#invList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-inv]'); if (!b) return;
+  const { error } = await db.from('sm_invites').delete().eq('code', b.dataset.inv);
+  if (error) return toast('Could not cancel the code');
+  renderInvites();
+});
 $('#forgot').onclick = e => { e.preventDefault(); $('#fgMsg').textContent = ''; $('#fgEmail').value = $('#aEmail').value; $('#fgDlg').showModal(); };
 $('#fgCancel').onclick = () => $('#fgDlg').close();
 $('#fgSend').onclick = async () => {
