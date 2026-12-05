@@ -708,6 +708,11 @@ async function loadClosings() {
   closings = data.map(c => ({ ...c, expected_cash: +c.expected_cash, expected_transfer: +c.expected_transfer, counted_cash: +c.counted_cash, counted_transfer: +c.counted_transfer }));
   renderClose();
 }
+const part = (name, typed, expected) => {   // one line of the result, e.g. "Cash: short by ₦500"
+  if (typed === '') return { text: `${name}: not counted yet`, diff: null };
+  const diff = parseFloat(typed) - expected;
+  return { text: `${name}: ` + (diff === 0 ? 'balanced ✓' : diff < 0 ? `short by ${money(-diff)}` : `over by ${money(diff)}`), diff };
+};
 function renderClose() {   // expected money comes from saved sales; the owner types what was actually counted
   if (!session || !isOwner()) return;
   const d = $('#cDate').value || today(), list = day(d), ec = byMethod(list, 'Cash'), et = byMethod(list, 'Transfer');
@@ -716,10 +721,10 @@ function renderClose() {   // expected money comes from saved sales; the owner t
   $('#cBy').innerHTML = Object.keys(by).length ? `<table style="min-width:0">${Object.entries(by).map(([k, s]) => `<tr><td>${esc(k)}</td><td class="num">${s.n} sales</td><td class="num"><b>${money(s.v)}</b></td></tr>`).join('')}</table>` : '<div class="empty">No sales on this day.</div>';
   const cc = $('#cCash').value, ct = $('#cTr').value, el = $('#cResult');
   if (cc === '' && ct === '') { el.className = 'result'; el.textContent = 'Enter what you counted to see the difference.'; }
-  else {
-    const diff = (parseFloat(cc) || 0) + (parseFloat(ct) || 0) - ec - et;
-    el.className = 'result ' + (diff === 0 ? 'ok' : diff < 0 ? 'short' : 'over');
-    el.textContent = diff === 0 ? 'Balanced. Everything adds up ✓' : diff < 0 ? `Short by ${money(-diff)}` : `Over by ${money(diff)}`;
+    else {
+    const a = part('Cash', cc, ec), b = part('Transfers', ct, et), ds = [a.diff, b.diff].filter(d => d !== null);
+    el.className = 'result ' + (ds.every(d => d === 0) ? 'ok' : ds.some(d => d < 0) ? 'short' : 'over');
+    el.innerHTML = a.text + '<br>' + b.text;
   }
   $('#cHist').innerHTML = closings.length ? closings.map(c => {
     const e = c.expected_cash + c.expected_transfer, k = c.counted_cash + c.counted_transfer, df = k - e;
@@ -743,8 +748,9 @@ $('#shareDay').onclick = () => {
   share(`${settings.business}: sales for ${longDay(today())}\nTotal: ${money(sum(t))} (${t.length} sales)\nCash: ${money(byMethod(t, 'Cash'))}\nTransfer: ${money(byMethod(t, 'Transfer'))}` + (Object.keys(by).length ? '\n' + Object.entries(by).map(([k, v]) => `${k}: ${money(v)}`).join('\n') : ''));
 };
 $('#cShare').onclick = () => {
-  const d = $('#cDate').value || today(), list = day(d), ec = byMethod(list, 'Cash'), et = byMethod(list, 'Transfer'), cc = parseFloat($('#cCash').value) || 0, ct = parseFloat($('#cTr').value) || 0, diff = cc + ct - ec - et;
-  share(`${settings.business}: day closed ${fmtDate(d)}\nExpected: ${money(ec + et)} (cash ${money(ec)}, transfer ${money(et)})\nCounted: ${money(cc + ct)} (cash ${money(cc)}, transfer ${money(ct)})\n` + (diff === 0 ? 'Balanced ✓' : diff < 0 ? `Short by ${money(-diff)}` : `Over by ${money(diff)}`));
+  const d = $('#cDate').value || today(), list = day(d), ec = byMethod(list, 'Cash'), et = byMethod(list, 'Transfer'), cc = parseFloat($('#cCash').value) || 0, ct = parseFloat($('#cTr').value) || 0;
+  const line = (name, counted, expected) => { const x = counted - expected; return `${name}: expected ${money(expected)}, counted ${money(counted)} (` + (x === 0 ? 'balanced ✓' : x < 0 ? `short by ${money(-x)}` : `over by ${money(x)}`) + ')'; };
+  share(`${settings.business}: day closed ${fmtDate(d)}\n${line('Cash', cc, ec)}\n${line('Transfers', ct, et)}`);
 };
 
 /* ===== START: log straight in if there is already a saved login ===== */
