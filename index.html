@@ -98,8 +98,20 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
 @media print{.side,.bottom,.top .btn,.tabs,#exports{display:none}main{padding:0}.card{box-shadow:none}}
 .mbar{display:none}
 @media(max-width:820px){.mbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-weight:700}}
-</style></head>
+#loader{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:26px;background:var(--navy);color:#cdd6ee;font-weight:600;transition:opacity .4s}
+#loader[hidden]{display:none}
+#loader.off{opacity:0;pointer-events:none}
+.breath{position:relative;width:96px;height:96px;display:grid;place-items:center}
+.breath .logo{width:52px;height:52px;border-radius:15px;animation:settle 3.2s ease-in-out infinite}
+.breath::before,.breath::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #5b8cff;opacity:0;animation:ripple 3.2s ease-out infinite}
+.breath::after{animation-delay:1.6s}
+@keyframes ripple{0%{transform:scale(.55);opacity:0}35%{opacity:.5}100%{transform:scale(1.2);opacity:0}}
+@keyframes settle{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.breath .logo,.breath::before,.breath::after{animation:none}.breath::before{opacity:.35}}
+</style>
+</head>
 <body>
+  <div id="loader" role="status" aria-live="polite"><div class="breath"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span></div><p id="loaderText">Opening your shop…</p></div>
 <section class="auth" id="auth" data-m="login"><div class="pitch"><div class="brand" style="padding:0"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>Sales Manager</div>
 <h1>Know what your shop earned today.</h1><p>Record every sale in seconds and see cash, transfers and daily totals without a notebook.</p>
 <div class="tape" aria-hidden="true"><div><span>Photocopy x20</span><b>₦1,000</b></div><div><span>Passport photos</span><b>₦2,500</b></div><div><span>POS charge</span><b>₦1,000</b></div><div class="t"><b>Today</b><b>₦4,500</b></div></div></div>
@@ -178,7 +190,7 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
 
   <!-- CLOSE THE DAY -->
   <section class="view" id="v-close">
-   <div class="top"><div><h1>Close the day</h1><p>Count the till, compare it with the sales, then lock in the day.</p></div></div>
+   <div class="top"><div><h1>Close the day</h1><p>Count your till, compare it with your sales, then close your shift.</p></div></div>
    <div class="grid two">
     <div class="card"><div class="field"><label for="cDate">Day</label><input type="date" id="cDate"></div>
      <div id="cExpected" class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px"></div>
@@ -186,10 +198,10 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
      <div class="field"><label for="cTr">Transfers received (check your bank or POS app)</label><input type="number" id="cTr" min="0" step="any" placeholder="0"></div>
      <div id="cResult" class="result"></div>
      <div class="field"><label for="cNote">Note (optional)</label><input id="cNote" placeholder="e.g. paid for ink from the till"></div>
-     <div class="row"><button class="btn" id="cSave" type="button">Close the day</button><button class="btn ghost" id="cShare" type="button">Share on WhatsApp</button></div></div>
-    <div class="card"><h2>Sales that day, by employee</h2><div id="cBy"></div></div>
+     <div class="row"><button class="btn" id="cSave" type="button">Close my Shift</button><button class="btn ghost" id="cShare" type="button">Share on WhatsApp</button></div></div>
+    <div class="card own"><h2>Sales that day, by employee</h2><div id="cBy"></div></div>
    </div>
-   <div class="card" style="margin-top:16px"><h2>Recent closings</h2><div class="scroll"><table><thead><tr><th>Day</th><th class="num">Expected</th><th class="num">Counted</th><th class="num">Difference</th><th>Note</th></tr></thead><tbody id="cHist"></tbody></table></div></div>
+   <div class="card" style="margin-top:16px"><h2>Recent closings</h2><div class="scroll"><table><thead><tr><th>Day</th><th>Closed by</th><th class="num">Expected</th><th class="num">Counted</th><th>Check</th><th>Note</th></tr></thead><tbody id="cHist"></tbody></table></div></div>
   </section>
 
   <!-- SETTINGS -->
@@ -362,7 +374,7 @@ const PAGES = [['dashboard', 'Dashboard', '<rect x="3" y="3" width="7" height="9
   ['reports', 'Reports', '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'], ['close', 'Close Day', '<path d="M20 6 9 17l-5-5"/>'], ['settings', 'Settings', '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/>']];
 const link = (p, cls = '') => `<a href="#${p[0]}" data-p="${p[0]}" class="${cls}"><svg viewBox="0 0 24 24">${p[2]}</svg>${p[1]}</a>`;
 const isOwner = () => session.role !== 'staff';   // employees are created with role 'staff'
-const allowed = () => isOwner() ? PAGES : PAGES.filter(p => ['record', 'transactions'].includes(p[0]));   // what each role may open
+const allowed = () => isOwner() ? PAGES : PAGES.filter(p => ['record', 'transactions', 'close'].includes(p[0]));   // what each role may open
 function buildNav() {
   $('#nav').innerHTML = allowed().map(p => link(p)).join('');
   $('#bottomNav').innerHTML = allowed().map(p => link(p, p[0] === 'record' ? 'rec' : '')).join('');
@@ -512,6 +524,7 @@ $('#authForm').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = $('#authBtn'), email = $('#aEmail').value.trim().toLowerCase(), password = $('#aPass').value;
   btn.disabled = true; $('#authErr').textContent = '';
+  loader(true, authMode === 'login' ? 'Signing you in…' : 'Setting things up…');
   try {
     if (authMode === 'login') {
       const { error } = await db.auth.signInWithPassword({ email, password }); if (error) throw error;
@@ -531,7 +544,7 @@ $('#authForm').addEventListener('submit', async e => {
     }
     await enter();
   } catch (err) { $('#authErr').textContent = err.message || 'Something went wrong. Try again.'; }
-  finally { btn.disabled = false; }
+    finally { btn.disabled = false; loader(false); }
 });
 
 async function loadSales() {
@@ -566,13 +579,20 @@ async function enter() {   // after login: load business, settings and sales (or
   });
   tx = list || load(mine('cache'), []);
   synced = new Map(tx.map(t => [t.id, JSON.stringify(t)])); save(mine('cache'), tx); showSync();
-  closings = []; if (isOwner()) loadClosings();
+  closings = []; loadClosings();
   $('#av').textContent = session.name.charAt(0).toUpperCase(); $('#uName').textContent = session.name + (isOwner() ? ' · Owner' : ' · Staff');
   $('#uName2').textContent = session.name;
   $('#auth').hidden = true; $('#app').hidden = false; $('#authForm').reset(); $('#fDate').value = today(); $('#cDate').value = today();
   buildNav(); document.body.classList.toggle('staff', !isOwner());
   if (!allowed().map(p => p[0]).includes(location.hash.slice(1))) location.hash = '#' + allowed()[0][0];
   refresh(); route();
+}
+let loaderTimer;
+function loader(on, text) {   // show or hide the full-screen loader
+  const l = $('#loader'); clearTimeout(loaderTimer);
+  if (text) $('#loaderText').textContent = text;
+  if (on) { l.hidden = false; l.classList.remove('off'); }
+  else { l.classList.add('off'); loaderTimer = setTimeout(() => { l.hidden = true; }, 400); }   // wait for the fade-out
 }
 async function logout() { await db.auth.signOut(); location.hash = ''; $('#app').hidden = true; $('#auth').hidden = false; setMode('login'); }
 $('#logout').onclick = logout; $('#logout2').onclick = logout; $('#logout3').onclick = logout;
@@ -703,7 +723,7 @@ $('#svAdd').onclick = () => {
 $('#svList').addEventListener('click', e => { const b = e.target.closest('[data-sv]'); if (!b) return; quick.splice(b.dataset.sv, 1); saveServices(); });
 
 async function loadClosings() {
-  const { data, error } = await db.from('sm_closings').select('*').order('close_date', { ascending: false }).limit(14);
+  const { data, error } = await db.from('sm_closings').select('*').order('close_date', { ascending: false }).limit(60);
   if (error) return;
   closings = data.map(c => ({ ...c, expected_cash: +c.expected_cash, expected_transfer: +c.expected_transfer, counted_cash: +c.counted_cash, counted_transfer: +c.counted_transfer }));
   renderClose();
@@ -713,34 +733,37 @@ const part = (name, typed, expected) => {   // one line of the result, e.g. "Cas
   const diff = parseFloat(typed) - expected;
   return { text: `${name}: ` + (diff === 0 ? 'balanced ✓' : diff < 0 ? `short by ${money(-diff)}` : `over by ${money(diff)}`), diff };
 };
-function renderClose() {   // expected money comes from saved sales; the owner types what was actually counted
-  if (!session || !isOwner()) return;
-  const d = $('#cDate').value || today(), list = day(d), ec = byMethod(list, 'Cash'), et = byMethod(list, 'Transfer');
-  $('#cExpected').innerHTML = statCard('Cash sales', money(ec)) + statCard('Transfer sales', money(et));
-  const by = {}; list.forEach(t => { const k = t.by || 'Unassigned'; (by[k] = by[k] || { n: 0, v: 0 }).n++; by[k].v += t.amount; });
-  $('#cBy').innerHTML = Object.keys(by).length ? `<table style="min-width:0">${Object.entries(by).map(([k, s]) => `<tr><td>${esc(k)}</td><td class="num">${s.n} sales</td><td class="num"><b>${money(s.v)}</b></td></tr>`).join('')}</table>` : '<div class="empty">No sales on this day.</div>';
+const mineOn = d => tx.filter(t => t.date === d && t.uid === session.id);   // only the sales I recorded that day
+function renderClose() {   // expected = my own saved sales; I type what I counted
+  if (!session) return;
+  const d = $('#cDate').value || today(), list = mineOn(d), ec = byMethod(list, 'Cash'), et = byMethod(list, 'Transfer');
+  $('#cExpected').innerHTML = statCard('Your cash sales', money(ec)) + statCard('Your transfer sales', money(et));
   const cc = $('#cCash').value, ct = $('#cTr').value, el = $('#cResult');
   if (cc === '' && ct === '') { el.className = 'result'; el.textContent = 'Enter what you counted to see the difference.'; }
-    else {
-    const a = part('Cash', cc, ec), b = part('Transfers', ct, et), ds = [a.diff, b.diff].filter(d => d !== null);
-    el.className = 'result ' + (ds.every(d => d === 0) ? 'ok' : ds.some(d => d < 0) ? 'short' : 'over');
+  else {
+    const a = part('Cash', cc, ec), b = part('Transfers', ct, et), ds = [a.diff, b.diff].filter(x => x !== null);
+    el.className = 'result ' + (ds.some(x => x < 0) ? 'short' : ds.some(x => x > 0) ? 'over' : ds.length === 2 ? 'ok' : '');
     el.innerHTML = a.text + '<br>' + b.text;
   }
+  if (isOwner()) {   // the owner also sees every employee's sales for that day
+    const by = {}; day(d).forEach(t => { const k = t.by || 'Unassigned'; (by[k] = by[k] || { n: 0, v: 0 }).n++; by[k].v += t.amount; });
+    $('#cBy').innerHTML = Object.keys(by).length ? `<table style="min-width:0">${Object.entries(by).map(([k, s]) => `<tr><td>${esc(k)}</td><td class="num">${s.n} sales</td><td class="num"><b>${money(s.v)}</b></td></tr>`).join('')}</table>` : '<div class="empty">No sales on this day.</div>';
+  }
   $('#cHist').innerHTML = closings.length ? closings.map(c => {
-    const e = c.expected_cash + c.expected_transfer, k = c.counted_cash + c.counted_transfer, df = k - e;
-    return `<tr><td>${fmtDate(c.close_date)}</td><td class="num">${money(e)}</td><td class="num">${money(k)}</td><td class="num" style="color:${df < 0 ? 'var(--red)' : 'var(--green)'}"><b>${df === 0 ? 'Balanced' : (df > 0 ? '+' : '−') + money(Math.abs(df))}</b></td><td>${esc(c.note || '')}</td></tr>`;
-  }).join('') : '<tr><td colspan="5" class="empty">No days closed yet.</td></tr>';
+    const a = part('Cash', String(c.counted_cash), c.expected_cash), b = part('Transfers', String(c.counted_transfer), c.expected_transfer);
+    const col = a.diff < 0 || b.diff < 0 ? 'var(--red)' : a.diff > 0 || b.diff > 0 ? '#8a5a00' : 'var(--green)';
+    return `<tr><td>${fmtDate(c.close_date)}</td><td>${esc(c.closed_by)}</td><td class="num">${money(c.expected_cash + c.expected_transfer)}</td><td class="num">${money(c.counted_cash + c.counted_transfer)}</td><td style="color:${col}"><b>${a.text}<br>${b.text}</b></td><td>${esc(c.note || '')}</td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="empty">No shifts closed yet.</td></tr>';
 }
 ['#cDate', '#cCash', '#cTr'].forEach(s => $(s).addEventListener('input', renderClose));
 $('#cSave').onclick = async () => {
-  if ($('#cCash').value === '' && $('#cTr').value === '') return toast('Enter what you counted first');
+  if ($('#cCash').value === '' || $('#cTr').value === '') return toast('Enter both amounts (type 0 if there were none)');
   if (outbox.length) return toast('Some sales are still waiting to sync. Try again when you are online.');
-  const d = $('#cDate').value || today(), list = day(d);
-  const { error } = await db.from('sm_closings').upsert({ business_id: session.biz, close_date: d, expected_cash: byMethod(list, 'Cash'), expected_transfer: byMethod(list, 'Transfer'), counted_cash: parseFloat($('#cCash').value) || 0, counted_transfer: parseFloat($('#cTr').value) || 0, note: $('#cNote').value.trim() || null, closed_by: session.name }, { onConflict: 'business_id,close_date' });
-  if (error) return toast('Could not save: ' + error.message);
-  toast('Day closed ✓'); loadClosings();
+  const { error } = await db.rpc('sm_close_day', { p_date: $('#cDate').value || today(), p_cash: parseFloat($('#cCash').value) || 0, p_transfer: parseFloat($('#cTr').value) || 0, p_note: $('#cNote').value.trim() || null });
+  if (error) return toast('Could not close: ' + error.message);
+  toast('Shift closed ✓'); loadClosings();
 };
-addEventListener('hashchange', () => { if (session && isOwner() && location.hash === '#close') loadClosings(); });
+addEventListener('hashchange', () => { if (session && location.hash === '#close') loadClosings(); });
 
 const share = text => window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');   // opens WhatsApp with the message ready to send
 $('#shareDay').onclick = () => {
@@ -748,14 +771,16 @@ $('#shareDay').onclick = () => {
   share(`${settings.business}: sales for ${longDay(today())}\nTotal: ${money(sum(t))} (${t.length} sales)\nCash: ${money(byMethod(t, 'Cash'))}\nTransfer: ${money(byMethod(t, 'Transfer'))}` + (Object.keys(by).length ? '\n' + Object.entries(by).map(([k, v]) => `${k}: ${money(v)}`).join('\n') : ''));
 };
 $('#cShare').onclick = () => {
-  const d = $('#cDate').value || today(), list = day(d), ec = byMethod(list, 'Cash'), et = byMethod(list, 'Transfer'), cc = parseFloat($('#cCash').value) || 0, ct = parseFloat($('#cTr').value) || 0;
+  const d = $('#cDate').value || today(), list = mineOn(d), ec = byMethod(list, 'Cash'), et = byMethod(list, 'Transfer'), cc = parseFloat($('#cCash').value) || 0, ct = parseFloat($('#cTr').value) || 0;
   const line = (name, counted, expected) => { const x = counted - expected; return `${name}: expected ${money(expected)}, counted ${money(counted)} (` + (x === 0 ? 'balanced ✓' : x < 0 ? `short by ${money(-x)}` : `over by ${money(x)}`) + ')'; };
-  share(`${settings.business}: day closed ${fmtDate(d)}\n${line('Cash', cc, ec)}\n${line('Transfers', ct, et)}`);
+  share(`${settings.business}: ${session.name} closed shift ${fmtDate(d)}\n${line('Cash', cc, ec)}\n${line('Transfers', ct, et)}`);
 };
 
 /* ===== START: log straight in if there is already a saved login ===== */
 setMode('login');
-db.auth.getSession().then(({ data }) => { if (data.session) enter().catch(() => { $('#app').hidden = true; }); });
+db.auth.getSession()
+  .then(({ data }) => data.session ? enter().catch(() => { $('#app').hidden = true; }) : null)
+  .finally(() => loader(false));
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));   // lets the app open offline
 </script>
 </body>
