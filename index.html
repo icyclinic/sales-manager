@@ -117,6 +117,36 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
 .step button{height:56px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:1.6rem;font-weight:700;cursor:pointer}
 .step input{height:56px;text-align:center;font-size:1.5rem;font-weight:800}
 .qtotal{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;font-size:2rem;font-weight:800;margin:0 0 16px}
+/* ===== DESIGN PASS 1: touch sizes, type, calmer cards ===== */
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px}
+body{-webkit-font-smoothing:antialiased}
+input:not([type=radio]):not([type=checkbox]),select{font-size:16px;min-height:48px}
+input[type=date]{appearance:none;-webkit-appearance:none}
+.btn{min-height:48px;justify-content:center}
+.btn.sm{min-height:40px}
+.card{border:1px solid rgba(14,26,58,.06);box-shadow:0 1px 2px rgba(14,26,58,.04),0 8px 24px rgba(14,26,58,.05)}
+h1{font-size:1.75rem;line-height:1.15}
+.stat strong{font-size:1.75rem}
+.stat small{font-size:.8rem;letter-spacing:.02em}
+th{font-size:.74rem;letter-spacing:.05em;text-transform:uppercase}
+.bottom a{font-size:.74rem;min-height:56px;justify-content:center}
+.ctabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.ctabs::-webkit-scrollbar{display:none}
+.ctabs button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:10px 16px;min-height:44px;font-weight:700;color:var(--mute);cursor:pointer}
+.ctabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tile span{word-break:break-word}
+.hero2{background:linear-gradient(160deg,var(--navy) 0%,#16295c 100%);color:#fff;border-radius:20px;padding:22px;display:grid;gap:6px;margin-bottom:16px}
+.hero2 small{color:#a9b8de;font-weight:600}
+.hero2 strong{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;font-size:2.4rem;letter-spacing:-.02em;line-height:1.1}
+.hero2 span{color:#a9b8de;font-size:.9rem}
+.split2{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.split2 i{font-style:normal;background:rgba(255,255,255,.1);border-radius:99px;padding:8px 14px;font-size:.88rem}
+.split2 b{margin-left:6px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.act{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 4px;border:0;background:none;font-weight:700;font-size:.85rem;color:var(--ink);text-decoration:none;cursor:pointer}
+.act .ico{width:56px;height:56px;border-radius:50%;background:var(--blue-s);color:var(--blue);display:grid;place-items:center}
+.act:first-child .ico{background:var(--blue);color:#fff}
+.act svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -144,13 +174,18 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
 
  <main>
   <div class="mbar"><span id="uName2"></span><button class="btn ghost sm" id="logout3" type="button">Log out</button></div>
-  <!-- DASHBOARD -->
+   <!-- DASHBOARD -->
   <section class="view" id="v-dashboard">
-   <div class="top"><div><h1>Dashboard</h1><p id="todayLabel"></p></div><div class="row"><button class="btn ghost" id="shareDay" type="button">Share on WhatsApp</button><a class="btn" href="#record">+ Record Sale</a></div></div>
-   <div class="grid stats" id="stats"></div>
+   <div class="top"><div><h1 id="greet"></h1><p id="todayLabel"></p></div></div>
+   <div id="stats"></div>
+   <div class="actions">
+    <a href="#record" class="act"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Sell</a>
+    <a href="#close" class="act"><span class="ico"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Close day</a>
+    <button type="button" class="act" id="shareDay"><span class="ico"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>Share</button>
+   </div>
    <div class="grid two">
-    <div class="card"><h2>Sales, last 7 days</h2><div id="dashChart"></div></div>
-    <div class="card"><h2>Recent transactions</h2><div id="recent"></div></div>
+    <div class="card"><h2>Last 7 days</h2><div id="dashChart"></div></div>
+    <div class="card"><h2>Recent sales</h2><div id="recent"></div></div>
     <div class="card" style="grid-column:1/-1"><h2>Today by employee</h2><div id="byStaff"></div></div>
    </div>
   </section>
@@ -158,7 +193,7 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
    <!-- RECORD SALE -->
   <section class="view" id="v-record">
    <div class="top"><div><h1>Record Sale</h1><p>Tap an item, enter how many, done.</p></div></div>
-   <div class="card" id="chipsBox" hidden><h2>Your price list</h2><div id="chips" class="tiles"></div></div>
+     <div class="card" id="chipsBox" hidden><input id="tileSearch" type="search" placeholder="Search your items" aria-label="Search items"><div class="ctabs" id="catTabs"></div><div id="chips" class="tiles"></div></div>
    <details class="card" id="manual" style="margin-top:16px">
     <summary class="sum">Something not on the list?</summary>
     <form class="form" id="saleForm" autocomplete="off" style="margin-top:14px">
@@ -236,6 +271,7 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
    <div class="card form" style="margin-top:16px"><h2>Quick services</h2><p style="color:var(--mute);margin:0 0 14px">These become one-tap buttons on the Record Sale page, so employees can record a sale in seconds.</p>
     <div id="svList"></div>
     <div class="field"><label for="svName">Service name</label><input id="svName" placeholder="e.g. Photocopy"></div>
+        <div class="field"><label for="svCat">Category</label><input id="svCat" list="cats" placeholder="e.g. Soft drinks"><datalist id="cats"></datalist></div>
     <div class="field"><label for="svPrice">Price</label><input id="svPrice" type="number" min="1" step="any" placeholder="0"></div>
     <button class="btn" id="svAdd" type="button">Add service</button>
    </div>
@@ -330,18 +366,18 @@ const rowHtml = t => `<tr><td>${fmtDate(t.date)}</td><td>${esc(t.service)}${t.qt
 
 /* ===== E. RENDER FUNCTIONS: each one rebuilds one page from the data ===== */
 function renderDashboard() {
-  const t = tx.filter(x => x.date === today());
-  const h = new Date().getHours();
-  $('#todayLabel').textContent = `${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}, ${session.name.split(' ')[0]} · ${longDay(today())}`;
-  $('#stats').innerHTML =
-    statCard('Total sales today', money(sum(t)), 'hero') + statCard('Transactions today', t.length) +
-    statCard('Cash received', money(sum(t.filter(x => x.method === 'Cash')))) + statCard('Transfers received', money(sum(t.filter(x => x.method === 'Transfer'))));
-  const days = [...Array(7)].map((_, i) => addDays(today(), i - 6));
-  $('#dashChart').innerHTML = chart(days.map(d => ({ label: new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short' }), value: sum(tx.filter(x => x.date === d)) })));
+  const t = tx.filter(x => x.date === today()), h = new Date().getHours();
+  $('#greet').textContent = `${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}, ${session.name.split(' ')[0]}`;
+  $('#todayLabel').textContent = longDay(today());
+  $('#stats').innerHTML = `<div class="hero2"><small>Today’s sales</small><strong>${money(sum(t))}</strong><span>${t.length} ${t.length === 1 ? 'sale' : 'sales'} so far</span><div class="split2"><i>Cash <b>${money(byMethod(t, 'Cash'))}</b></i><i>Transfers <b>${money(byMethod(t, 'Transfer'))}</b></i></div></div>`;
+  const days = [...Array(7)].map((_, i) => addDays(today(), i - 6)), vals = days.map(d => sum(tx.filter(x => x.date === d)));
+  $('#dashChart').innerHTML = vals.some(v => v > 0)
+    ? chart(days.map((d, i) => ({ label: new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short' }), value: vals[i] })))
+    : '<div class="empty">Your week will show up here after your first sales.</div>';
   const by = {}; t.forEach(x => { const k = x.by || 'Unassigned'; (by[k] = by[k] || { n: 0, v: 0 }).n++; by[k].v += x.amount; });
   $('#byStaff').innerHTML = Object.keys(by).length ? `<table style="min-width:0">${Object.entries(by).sort((a, b) => b[1].v - a[1].v).map(([k, s]) => `<tr><td>${esc(k)}</td><td class="num">${s.n} sales</td><td class="num pos"><b>${money(s.v)}</b></td></tr>`).join('')}</table>` : '<div class="empty">No sales recorded today.</div>';
   const recent = sorted(tx).slice(0, 6);
-  $('#recent').innerHTML = recent.length ? `<table style="min-width:0">${recent.map(x => `<tr><td>${esc(x.service)}<br><small style="color:var(--mute)">${fmtDate(x.date)} · ${x.method}</small></td><td class="num pos"><b>${money(x.amount)}</b></td></tr>`).join('')}</table>` : '<div class="empty">No sales yet. Record your first one.</div>';
+  $('#recent').innerHTML = recent.length ? `<table style="min-width:0">${recent.map(x => `<tr><td>${esc(x.service)}${x.qty > 1 ? ' × ' + x.qty : ''}<br><small style="color:var(--mute)">${fmtDate(x.date)} · ${x.method}</small></td><td class="num pos"><b>${money(x.amount)}</b></td></tr>`).join('')}</table>` : '<div class="empty">No sales yet. Tap Sell to record your first one.</div>';
 }
 const sorted = list => [...list].sort((a, b) => b.date.localeCompare(a.date));   // newest first (stable: new sales stay on top)
 
@@ -716,12 +752,22 @@ let quick = [], closings = [], unit = null;   // unit = price of the tapped quic
 const day = d => tx.filter(t => t.date === d);
 const byMethod = (list, m) => sum(list.filter(t => t.method === m));
 
-function renderChips() {   // tap buttons on Record Sale + the editable list in Settings
-    $('#chipsBox').hidden = !quick.length;
+let catSel = 'All', tileQ = '';   // which category tab is selected, and what is typed in the search box
+function renderChips() {   // tiles on Record Sale + the editable list in Settings
+  $('#chipsBox').hidden = !quick.length;
   if (!quick.length) $('#manual').open = true;   // no price list yet: show the manual form
-  $('#chips').innerHTML = quick.map((s, i) => `<button type="button" class="tile" data-i="${i}"><span>${esc(s.name)}</span><b>${money(s.price)}</b></button>`).join('');
-  $('#svList').innerHTML = quick.length ? quick.map((s, i) => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(s.name)}</b> · ${money(s.price)}</span><button class="btn ghost sm" data-sv="${i}" style="color:var(--red)">Remove</button></div>`).join('') + '<div style="height:16px"></div>' : '<p class="empty" style="padding:6px 0 16px">No quick services yet.</p>';
+  const cats = [...new Set(quick.map(s => s.cat || 'Other'))].sort();
+  if (catSel !== 'All' && !cats.includes(catSel)) catSel = 'All';   // that category was removed
+  const sold = {}; tx.forEach(t => { sold[t.service] = (sold[t.service] || 0) + 1; });   // how many times each item was sold
+  const list = quick.map((s, i) => ({ ...s, i }))   // keep each item's place in the full list, so a tap opens the right one
+        .filter(s => (catSel === 'All' || (s.cat || 'Other') === catSel) && (s.name.toLowerCase().includes(tileQ) || (s.cat || 'Other').toLowerCase().includes(tileQ)))   // most sold first, then A to Z
+  $('#catTabs').innerHTML = ['All', ...cats].map(c => `<button type="button" class="${c === catSel ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  $('#chips').innerHTML = list.length ? list.map(s => `<button type="button" class="tile" data-i="${s.i}"><span>${esc(s.name)}</span><b>${money(s.price)}</b></button>`).join('') : '<p class="empty" style="grid-column:1/-1">No items match.</p>';
+  $('#cats').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
+  $('#svList').innerHTML = quick.length ? quick.map((s, i) => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(s.name)}</b> · ${money(s.price)}<br><small style="color:var(--mute)">${esc(s.cat || 'Other')}</small></span><button class="btn ghost sm" data-sv="${i}" style="color:var(--red)">Remove</button></div>`).join('') + '<div style="height:16px"></div>' : '<p class="empty" style="padding:6px 0 16px">No quick services yet.</p>';
 }
+$('#catTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; catSel = b.dataset.c; renderChips(); });
+$('#tileSearch').addEventListener('input', e => { tileQ = e.target.value.trim().toLowerCase(); renderChips(); });
 const setAmount = () => { if (unit) $('#fAmount').value = unit * Math.max(1, parseInt($('#fQty').value) || 1); };
 let qsItem = null;   // the tile that was tapped: { name, price }
 const qsQty = () => Math.max(1, parseInt($('#qsQty').value) || 1);   // never below 1, even if the box is empty
@@ -752,9 +798,9 @@ async function saveServices() {
   renderChips();
 }
 $('#svAdd').onclick = () => {
-  const name = $('#svName').value.trim(), price = parseFloat($('#svPrice').value);
+  const name = $('#svName').value.trim(), price = parseFloat($('#svPrice').value), cat = $('#svCat').value.trim() || 'Other';
   if (!name || !(price > 0)) return toast('Enter a name and a price');
-  quick.push({ name, price }); $('#svName').value = ''; $('#svPrice').value = ''; saveServices();
+  quick.push({ name, price, cat }); $('#svName').value = ''; $('#svPrice').value = ''; saveServices();   // the category stays, so you can add many in a row
 };
 $('#svList').addEventListener('click', e => { const b = e.target.closest('[data-sv]'); if (!b) return; quick.splice(b.dataset.sv, 1); saveServices(); });
 
