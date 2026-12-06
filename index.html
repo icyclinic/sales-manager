@@ -157,6 +157,25 @@ dialog.sheet .in{padding:22px 22px calc(22px + env(safe-area-inset-bottom,0px))}
 .mlink{display:flex;align-items:center;min-height:52px;padding:0 4px;border-bottom:1px solid var(--line);font-weight:700;color:var(--ink);text-decoration:none} 
 .x{margin-left:auto;border:0;background:var(--bg);width:44px;height:44px;border-radius:50%;font-size:1.1rem;cursor:pointer}
 dialog.sheet{max-height:90dvh;overflow:auto}
+#v-transactions{max-width:760px}
+.sumbar{display:flex;justify-content:space-between;align-items:center;background:var(--navy);color:#fff;border-radius:16px;padding:14px 18px;margin-bottom:14px}
+.sumbar span{color:#a9b8de;font-weight:600}
+.sumbar b{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;font-size:1.4rem}
+.filters2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.filters2>input[type=search],.filters2>select{grid-column:1/-1}
+.dayh{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 8px;color:var(--mute);font-weight:700;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase}
+.dayh b{color:var(--ink);font-size:.95rem}
+.sales{padding:4px 16px}
+.sale{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.sale:last-child{border-bottom:0}
+.sl{display:grid;gap:4px;min-width:0}
+.sl b{overflow-wrap:anywhere}
+.sl small{color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sr{display:grid;justify-items:end;gap:2px;flex:none}
+.sr>b{font-size:1.05rem}
+.sa{display:flex;gap:2px}
+.lnk{border:0;background:none;color:var(--blue);font-weight:700;padding:8px 6px;min-height:40px;cursor:pointer}
+.lnk.red{color:var(--red)}
 </style>
 </head>
 <body>
@@ -218,18 +237,17 @@ dialog.sheet{max-height:90dvh;overflow:auto}
    </details>
   </section>
 
-  <!-- TRANSACTIONS -->
+   <!-- TRANSACTIONS -->
   <section class="view" id="v-transactions">
    <div class="top"><div><h1>Transactions</h1><p id="txCount"></p></div><div class="row own"><button class="btn ghost" id="obBtn">Opening balance</button><button class="btn" id="impBtn">Import CSV</button></div></div>
-   <div class="card">
-    <div class="filters">
+   <div class="sumbar"><span>Total shown</span><b id="txTotal"></b></div>
+   <div class="card"><div class="filters2">
      <input id="qSearch" type="search" placeholder="Search service, amount or employee" aria-label="Search">
-     <input id="qFrom" type="date" aria-label="From date"><input id="qTo" type="date" aria-label="To date">
      <select id="qMethod" aria-label="Payment method"><option value="">All methods</option><option>Cash</option><option>Transfer</option></select>
-    </div>
-    <div class="scroll"><table><thead><tr><th>Date</th><th>Service</th><th class="num">Amount paid</th><th>Method</th><th>Recorded by</th><th class="num">Actions</th></tr></thead><tbody id="txBody"></tbody></table></div>
-    <div class="tfoot"><span>Total (filtered)</span><span id="txTotal" class="pos"></span></div>
-   </div>
+     <div><label for="qFrom">From</label><input id="qFrom" type="date"></div>
+     <div><label for="qTo">To</label><input id="qTo" type="date"></div>
+   </div></div>
+   <div id="txBody"></div>
   </section>
 
   <!-- REPORTS -->
@@ -403,10 +421,14 @@ function filtered() {
   const q = $('#qSearch').value.trim().toLowerCase(), from = $('#qFrom').value, to = $('#qTo').value, m = $('#qMethod').value;
   return sorted(tx).filter(x => (isOwner() || x.uid === session.id) && (!q || (x.service + ' ' + (x.by || '')).toLowerCase().includes(q) || String(x.amount).includes(q)) && (!from || x.date >= from) && (!to || x.date <= to) && (!m || x.method === m));
 }
+const dayLabel = d => d === today() ? 'Today' : d === addDays(today(), -1) ? 'Yesterday' : new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const saleCard = x => `<div class="sale"><div class="sl"><b>${esc(x.service)}${x.qty > 1 ? ' × ' + x.qty : ''}</b><small>${esc(x.by || '—')} <span class="tag ${x.method}">${x.method}</span></small></div><div class="sr"><b>${money(x.amount)}</b><span class="sa"><button type="button" class="lnk" data-edit="${x.id}">Edit</button><button type="button" class="lnk red" data-del="${x.id}">Delete</button></span></div></div>`;
 function renderTransactions() {
-  const list = filtered();
-  $('#txBody').innerHTML = list.length ? list.map(x => rowHtml(x) + `<td class="num"><button class="btn ghost sm" data-edit="${x.id}">Edit</button> <button class="btn ghost sm" data-del="${x.id}" style="color:var(--red)">Delete</button></td></tr>`).join('')
-    : '<tr><td colspan="6" class="empty">No sales match these filters.</td></tr>';
+  const list = filtered(), groups = {};
+  list.forEach(x => (groups[x.date] = groups[x.date] || []).push(x));   // one bucket per day; the list is already newest first
+  $('#txBody').innerHTML = list.length
+    ? Object.entries(groups).map(([d, items]) => `<div class="dayh"><span>${dayLabel(d)}</span><b>${money(sum(items))}</b></div><div class="card sales">${items.map(saleCard).join('')}</div>`).join('')
+    : '<div class="card"><div class="empty">No sales match these filters.</div></div>';
   $('#txTotal').textContent = money(sum(list));
   $('#txCount').textContent = `${list.length} of ${tx.length} sales shown`;
 }
