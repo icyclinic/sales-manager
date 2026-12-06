@@ -108,6 +108,15 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
 @keyframes ripple{0%{transform:scale(.55);opacity:0}35%{opacity:.5}100%{transform:scale(1.2);opacity:0}}
 @keyframes settle{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 @media(prefers-reduced-motion:reduce){.breath .logo,.breath::before,.breath::after{animation:none}.breath::before{opacity:.35}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:8px;min-height:84px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;text-align:left;font-weight:700}
+.tile b{color:var(--blue);font-size:1.05rem}
+.tile:hover,.tile:active{border-color:var(--blue);background:var(--blue-s)}
+.sum{font-weight:700;cursor:pointer}
+.step{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;margin:16px 0 8px}
+.step button{height:56px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:1.6rem;font-weight:700;cursor:pointer}
+.step input{height:56px;text-align:center;font-size:1.5rem;font-weight:800}
+.qtotal{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;font-size:2rem;font-weight:800;margin:0 0 16px}
 </style>
 </head>
 <body>
@@ -146,19 +155,22 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
    </div>
   </section>
 
-  <!-- RECORD SALE -->
+   <!-- RECORD SALE -->
   <section class="view" id="v-record">
-   <div class="top"><div><h1>Record Sale</h1><p>Takes about five seconds.</p></div></div>
-   <form class="card form" id="saleForm" autocomplete="off">
-    <div class="field" id="chipsBox" hidden><label>Quick services (tap to fill)</label><div id="chips" class="chips"></div></div>
-    <div class="field"><label for="fDate">Date</label><input type="date" id="fDate" required></div>
-    <div class="field"><label for="fService">Service</label><input id="fService" list="services" placeholder="e.g. Photocopy" required><datalist id="services"></datalist></div>
-    <div class="field"><label for="fQty">Quantity</label><input id="fQty" type="number" min="1" value="1" inputmode="numeric"></div>
-    <div class="field"><label for="fAmount" id="amtLabel">Amount paid</label><input id="fAmount" type="number" min="1" step="any" inputmode="decimal" placeholder="0" required></div>
-    <div class="field"><label>Payment method</label>
-     <div class="seg"><label><input type="radio" name="method" value="Cash" checked><span>Cash</span></label><label><input type="radio" name="method" value="Transfer"><span>Transfer</span></label></div></div>
-    <button class="btn" type="submit" style="width:100%;justify-content:center">Save Sale</button>
-   </form>
+   <div class="top"><div><h1>Record Sale</h1><p>Tap an item, enter how many, done.</p></div></div>
+   <div class="card" id="chipsBox" hidden><h2>Your price list</h2><div id="chips" class="tiles"></div></div>
+   <details class="card" id="manual" style="margin-top:16px">
+    <summary class="sum">Something not on the list?</summary>
+    <form class="form" id="saleForm" autocomplete="off" style="margin-top:14px">
+     <div class="field"><label for="fDate">Date</label><input type="date" id="fDate" required></div>
+     <div class="field"><label for="fService">Service</label><input id="fService" list="services" placeholder="e.g. Photocopy" required><datalist id="services"></datalist></div>
+     <div class="field"><label for="fQty">How many (for your records)</label><input id="fQty" type="number" min="1" value="1" inputmode="numeric"></div>
+     <div class="field"><label for="fAmount" id="amtLabel">Amount paid</label><input id="fAmount" type="number" min="1" step="any" inputmode="decimal" placeholder="0" required></div>
+     <div class="field"><label>Payment method</label>
+      <div class="seg"><label><input type="radio" name="method" value="Cash" checked><span>Cash</span></label><label><input type="radio" name="method" value="Transfer"><span>Transfer</span></label></div></div>
+     <button class="btn" type="submit" style="width:100%;justify-content:center">Save Sale</button>
+    </form>
+   </details>
   </section>
 
   <!-- TRANSACTIONS -->
@@ -234,6 +246,11 @@ tbody tr:hover{background:#f7f9fd}.nav a.on{box-shadow:inset 3px 0 0 #fff}
 <div id="sync" role="status"></div>
 <div id="toast" role="status"></div>
 
+<dialog id="qsDlg"><h2 id="qsName"></h2>
+ <div class="step"><button id="qsMinus" type="button" aria-label="One less">−</button><input id="qsQty" type="number" min="1" value="1" inputmode="numeric" aria-label="Quantity"><button id="qsPlus" type="button" aria-label="One more">+</button></div>
+ <div class="qtotal" id="qsTotal"></div>
+ <div class="seg"><label><input type="radio" name="qm" value="Cash" checked><span>Cash</span></label><label><input type="radio" name="qm" value="Transfer"><span>Transfer</span></label></div>
+ <div class="acts"><button class="btn ghost" id="qsCancel" type="button">Cancel</button><button class="btn" id="qsOk" type="button">Record</button></div></dialog>
 <dialog id="editDlg"><form method="dialog" id="editForm"><h2>Edit transaction</h2>
  <div class="field"><label>Date</label><input type="date" id="eDate" required></div>
  <div class="field"><label>Service</label><input id="eService" required></div>
@@ -309,7 +326,7 @@ function chart(data) {
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Sales chart">${grid}${bars}</svg>`;
 }
 const statCard = (label, value, kind) => `<div class="card stat ${kind === 'hero' ? 'hero' : ''}"><small>${label}</small><strong class="${kind === true ? 'pos' : ''}">${value}</strong></div>`;
-const rowHtml = t => `<tr><td>${fmtDate(t.date)}</td><td>${esc(t.service)}</td><td class="num">${money(t.amount)}</td><td><span class="tag ${t.method}">${t.method}</span></td><td>${esc(t.by || '—')}</td>`;
+const rowHtml = t => `<tr><td>${fmtDate(t.date)}</td><td>${esc(t.service)}${t.qty > 1 ? ' × ' + t.qty : ''}</td><td class="num">${money(t.amount)}</td><td><span class="tag ${t.method}">${t.method}</span></td><td>${esc(t.by || '—')}</td>`;
 
 /* ===== E. RENDER FUNCTIONS: each one rebuilds one page from the data ===== */
 function renderDashboard() {
@@ -471,8 +488,8 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const isUuid = s => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(s);
 const mine = k => 'sm_' + k + '_' + (session ? session.id : 'x');   // storage keys are per person
 let synced = new Map(), outbox = [], flushing = false;
-const toRow = t => ({ id: t.id, business_id: session.biz, user_id: t.uid || session.id, recorded_by: t.by || session.name, sale_date: t.date, service: t.service, amount: t.amount, method: t.method });
-const fromRow = r => ({ id: r.id, date: r.sale_date, service: r.service, amount: Number(r.amount), method: r.method, by: r.recorded_by, uid: r.user_id });
+const toRow = t => ({ id: t.id, business_id: session.biz, user_id: t.uid || session.id, recorded_by: t.by || session.name, sale_date: t.date, service: t.service, amount: t.amount, method: t.method, qty: t.qty || 1 });
+const fromRow = r => ({ id: r.id, date: r.sale_date, service: r.service, amount: Number(r.amount), method: r.method, by: r.recorded_by, uid: r.user_id, qty: r.qty || 1 });
 const netErr = e => !navigator.onLine || /fetch|network|load failed/i.test((e && e.message) || '');
 function showSync() {
   const el = $('#sync'), n = outbox.length;
@@ -499,7 +516,7 @@ async function flush() {   // send queued changes in batches; stop quietly if th
       const batch = outbox.slice(0, n), q = db.from('sm_transactions');
       const { error } = kind === 'add' ? await q.insert(batch.map(o => toRow(o.t)))
         : kind === 'del' ? await q.delete().in('id', batch.map(o => o.id))
-        : await q.update({ sale_date: batch[0].t.date, service: batch[0].t.service, amount: batch[0].t.amount, method: batch[0].t.method }).eq('id', batch[0].id);
+        : await q.update({ sale_date: batch[0].t.date, service: batch[0].t.service, amount: batch[0].t.amount, method: batch[0].t.method, qty: batch[0].t.qty || 1 }).eq('id', batch[0].id);
       if (error && netErr(error)) break;   // connection dropped: keep the rest for later
       if (error && error.code !== '23505') toast('One change could not be saved: ' + error.message);   // 23505 = it was already saved
       outbox.splice(0, n); save(mine('outbox'), outbox); showSync();
@@ -700,12 +717,31 @@ const day = d => tx.filter(t => t.date === d);
 const byMethod = (list, m) => sum(list.filter(t => t.method === m));
 
 function renderChips() {   // tap buttons on Record Sale + the editable list in Settings
-  $('#chipsBox').hidden = !quick.length;
-  $('#chips').innerHTML = quick.map((s, i) => `<button type="button" class="chip" data-i="${i}">${esc(s.name)} <b>${money(s.price)}</b></button>`).join('');
+    $('#chipsBox').hidden = !quick.length;
+  if (!quick.length) $('#manual').open = true;   // no price list yet: show the manual form
+  $('#chips').innerHTML = quick.map((s, i) => `<button type="button" class="tile" data-i="${i}"><span>${esc(s.name)}</span><b>${money(s.price)}</b></button>`).join('');
   $('#svList').innerHTML = quick.length ? quick.map((s, i) => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(s.name)}</b> · ${money(s.price)}</span><button class="btn ghost sm" data-sv="${i}" style="color:var(--red)">Remove</button></div>`).join('') + '<div style="height:16px"></div>' : '<p class="empty" style="padding:6px 0 16px">No quick services yet.</p>';
 }
 const setAmount = () => { if (unit) $('#fAmount').value = unit * Math.max(1, parseInt($('#fQty').value) || 1); };
-$('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const s = quick[b.dataset.i]; unit = s.price; $('#fService').value = s.name; setAmount(); });
+let qsItem = null;   // the tile that was tapped: { name, price }
+const qsQty = () => Math.max(1, parseInt($('#qsQty').value) || 1);   // never below 1, even if the box is empty
+function qsUpdate() { const t = qsItem.price * qsQty(); $('#qsTotal').textContent = money(t); $('#qsOk').textContent = 'Record ' + money(t); }
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.tile'); if (!b) return;
+  qsItem = quick[b.dataset.i];
+  $('#qsName').textContent = qsItem.name + ' · ' + money(qsItem.price);
+  $('#qsQty').value = 1; document.querySelector('[name=qm][value=Cash]').checked = true;
+  qsUpdate(); $('#qsDlg').showModal(); $('#qsQty').select();   // select() so typing replaces the 1
+});
+$('#qsMinus').onclick = () => { $('#qsQty').value = Math.max(1, qsQty() - 1); qsUpdate(); };
+$('#qsPlus').onclick = () => { $('#qsQty').value = qsQty() + 1; qsUpdate(); };
+$('#qsQty').addEventListener('input', qsUpdate);
+$('#qsCancel').onclick = () => $('#qsDlg').close();
+$('#qsOk').onclick = () => {
+  const qty = qsQty();
+  tx.unshift({ id: 't' + Date.now(), date: today(), service: qsItem.name, qty, amount: qsItem.price * qty, method: document.querySelector('[name=qm]:checked').value, by: session.name, uid: session.id });
+  persist(); refresh(); $('#qsDlg').close(); toast(`${qsItem.name} × ${qty} recorded ✓`);
+};
 $('#fQty').addEventListener('input', setAmount);
 $('#fAmount').addEventListener('input', () => { unit = null; });   // typing your own amount switches auto-pricing off
 $('#fService').addEventListener('input', () => { unit = null; });
