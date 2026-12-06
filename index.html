@@ -176,6 +176,19 @@ dialog.sheet{max-height:90dvh;overflow:auto}
 .sa{display:flex;gap:2px}
 .lnk{border:0;background:none;color:var(--blue);font-weight:700;padding:8px 6px;min-height:40px;cursor:pointer}
 .lnk.red{color:var(--red)}
+textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;min-height:140px;resize:vertical}
+textarea:focus{border-color:var(--blue);outline:0;box-shadow:0 0 0 3px var(--blue-s)}
+h3.sub{font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:20px 0 10px}
+.dz{margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
+.exp{background:var(--bg);border-radius:14px;padding:4px 16px;margin-bottom:18px}
+.shrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0}
+.shrow b{font-variant-numeric:tabular-nums;font-size:1.05rem}
+.exp .shrow{border-bottom:1px solid var(--line)}
+.exp .shrow:last-child{border-bottom:0}
+.stack{display:grid;gap:10px}
+.shift{margin-bottom:12px}
+.shift .chk2{font-weight:700;margin-top:8px;font-size:.92rem}
+.shift small{display:block;color:var(--mute);margin-top:8px}
 </style>
 </head>
 <body>
@@ -263,45 +276,59 @@ dialog.sheet{max-height:90dvh;overflow:auto}
    <div class="card" style="margin-top:16px"><div class="scroll"><table><thead><tr><th>Period</th><th class="num">Sales</th><th class="num">Cash</th><th class="num">Transfer</th><th class="num">Total</th></tr></thead><tbody id="repBody"></tbody></table></div></div>
   </section>
 
-  <!-- CLOSE THE DAY -->
+   <!-- CLOSE THE DAY -->
   <section class="view" id="v-close">
-   <div class="top"><div><h1>Close the day</h1><p>Count your till, compare it with your sales, then close your shift.</p></div></div>
+   <div class="top"><div><h1>Close your shift</h1><p>Count your till, check the difference, then close.</p></div></div>
    <div class="grid two">
-    <div class="card"><div class="field"><label for="cDate">Day</label><input type="date" id="cDate"></div>
-     <div id="cExpected" class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px"></div>
-     <div class="field"><label for="cCash">Cash counted in the till</label><input type="number" id="cCash" min="0" step="any" placeholder="0"></div>
-     <div class="field"><label for="cTr">Transfers received (check your bank or POS app)</label><input type="number" id="cTr" min="0" step="any" placeholder="0"></div>
+    <div class="card">
+     <div class="field"><label for="cDate">Day</label><input type="date" id="cDate"></div>
+     <div class="exp" id="cExpected"></div>
+     <div class="field"><label for="cCash">Cash counted in your till</label><input type="number" id="cCash" min="0" step="any" inputmode="decimal" placeholder="0"></div>
+     <div class="field"><label for="cTr">Transfers received (check your bank or POS app)</label><input type="number" id="cTr" min="0" step="any" inputmode="decimal" placeholder="0"></div>
      <div id="cResult" class="result"></div>
      <div class="field"><label for="cNote">Note (optional)</label><input id="cNote" placeholder="e.g. paid for ink from the till"></div>
-     <div class="row"><button class="btn" id="cSave" type="button">Close my Shift</button><button class="btn ghost" id="cShare" type="button">Share on WhatsApp</button></div></div>
+     <div class="stack"><button class="btn" id="cSave" type="button">Close my shift</button><button class="btn ghost" id="cShare" type="button">Share on WhatsApp</button></div>
+    </div>
     <div class="card own"><h2>Sales that day, by employee</h2><div id="cBy"></div></div>
    </div>
-   <div class="card" style="margin-top:16px"><h2>Recent closings</h2><div class="scroll"><table><thead><tr><th>Day</th><th>Closed by</th><th class="num">Expected</th><th class="num">Counted</th><th>Check</th><th>Note</th></tr></thead><tbody id="cHist"></tbody></table></div></div>
+   <h3 class="sub" style="margin-top:24px">Recent shifts</h3>
+   <div id="cHist"></div>
   </section>
 
-  <!-- SETTINGS -->
+   <!-- SETTINGS -->
   <section class="view" id="v-settings">
    <div class="top"><div><h1>Settings</h1><p>Changes are saved to your account.</p></div></div>
-   <div class="card form">
+   <div class="card form"><h2>Your shop</h2>
     <div class="field"><label for="sBiz">Business name</label><input id="sBiz"></div>
     <div class="field"><label for="sCur">Currency</label><select id="sCur"><option value="₦">Nigerian naira (₦)</option><option value="$">US dollar ($)</option><option value="£">Pound (£)</option><option value="€">Euro (€)</option></select></div>
     <div class="field"><label for="sDate">Date format</label><select id="sDate"><option>DD/MM/YYYY</option><option>MM/DD/YYYY</option><option>YYYY-MM-DD</option></select></div>
     <div class="field"><label for="sConfirm">Ask before deleting</label><select id="sConfirm"><option value="yes">Yes, always confirm</option><option value="no">No, delete straight away</option></select></div>
-    <div class="row"><button class="btn ghost" id="logout2" type="button">Log out</button><button class="btn danger" id="clearAll" type="button">Clear all sales</button></div>
    </div>
-   <div class="card form" style="margin-top:16px"><h2>Employees</h2><p style="color:var(--mute);margin:0 0 14px">Create a code for each employee. They choose “Join with code” on the sign-in page and enter it. Each code works once and expires after 7 days. Employees can record sales but can’t see reports, settings or other people’s sales.</p>
+   <div class="card form" style="margin-top:16px"><h2>Price list</h2><p style="color:var(--mute);margin:0 0 14px">Every item here becomes a tap-to-sell tile on the Record Sale page.</p>
+    <div id="svList"></div>
+    <h3 class="sub">Add one item</h3>
+    <div class="field"><label for="svName">Item name</label><input id="svName" placeholder="e.g. Fanta 50cl"></div>
+    <div class="field"><label for="svCat">Category</label><input id="svCat" list="cats" placeholder="e.g. Soft drinks"><datalist id="cats"></datalist></div>
+    <div class="field"><label for="svPrice">Price</label><input id="svPrice" type="number" min="1" step="any" placeholder="0"></div>
+    <button class="btn" id="svAdd" type="button">Add item</button>
+    <details style="margin-top:18px"><summary class="sum">Add many at once</summary>
+     <p style="color:var(--mute);margin:10px 0">One item per line: name, price, category. For example:<br>Fanta 50cl, 250, Soft drinks<br>Gala, 150, Snacks</p>
+     <textarea id="bulkText" rows="6" placeholder="Fanta 50cl, 250, Soft drinks&#10;Gala, 150, Snacks"></textarea>
+     <button class="btn ghost" id="bulkAdd" type="button" style="margin-top:10px">Add all</button>
+     <p id="bulkMsg" style="font-weight:600;margin:10px 0 0"></p>
+    </details>
+   </div>
+   <div class="card form" style="margin-top:16px"><h2>Team</h2><p style="color:var(--mute);margin:0 0 14px">Create a code for each employee. They choose “Join with code” on the sign-in page and enter it. Each code works once and expires after 7 days. Employees can record sales but can’t see reports, settings or other people’s sales.</p>
     <div class="field"><label for="invName">Employee name</label><input id="invName" placeholder="e.g. Tunde"></div>
     <button class="btn" id="invAdd" type="button">Create code</button>
     <div id="invList" style="margin-top:16px"></div>
-    <h2 style="margin-top:20px">Joined employees</h2>
+    <h3 class="sub">Joined employees</h3>
     <div id="team"></div>
    </div>
-   <div class="card form" style="margin-top:16px"><h2>Quick services</h2><p style="color:var(--mute);margin:0 0 14px">These become one-tap buttons on the Record Sale page, so employees can record a sale in seconds.</p>
-    <div id="svList"></div>
-    <div class="field"><label for="svName">Service name</label><input id="svName" placeholder="e.g. Photocopy"></div>
-        <div class="field"><label for="svCat">Category</label><input id="svCat" list="cats" placeholder="e.g. Soft drinks"><datalist id="cats"></datalist></div>
-    <div class="field"><label for="svPrice">Price</label><input id="svPrice" type="number" min="1" step="any" placeholder="0"></div>
-    <button class="btn" id="svAdd" type="button">Add service</button>
+   <div class="card form" style="margin-top:16px"><h2>Account</h2>
+    <button class="btn ghost" id="logout2" type="button" style="width:100%">Log out</button>
+    <div class="dz"><p style="color:var(--mute);margin:0 0 10px">Danger zone. This deletes your sales and can’t be undone. Sales in closed shifts are protected.</p>
+     <button class="btn danger" id="clearAll" type="button" style="width:100%">Clear all sales</button></div>
    </div>
   </section>
  </main>
@@ -863,6 +890,20 @@ $('#svAdd').onclick = () => {
   if (!name || !(price > 0)) return toast('Enter a name and a price');
   quick.push({ name, price, cat }); $('#svName').value = ''; $('#svPrice').value = ''; saveServices();   // the category stays, so you can add many in a row
 };
+$('#bulkAdd').onclick = () => {   // "name, price, category" per line
+  const have = new Set(quick.map(s => (s.cat || 'Other').toLowerCase() + '|' + s.name.toLowerCase()));   // items already on the list
+  let added = 0, skipped = 0;
+  $('#bulkText').value.split('\n').forEach(line => {
+    if (!line.trim()) return;   // blank line: ignore (return only skips this one line)
+    const [name = '', price = '', cat = ''] = line.split(',').map(x => x.trim());
+    const p = parseFloat(price.replace(/[^0-9.]/g, '')), c = cat || 'Other', key = c.toLowerCase() + '|' + name.toLowerCase();
+    if (!name || !(p > 0) || have.has(key)) { skipped++; return; }
+    quick.push({ name, price: p, cat: c }); have.add(key); added++;
+  });
+  if (added) saveServices();
+  $('#bulkMsg').textContent = `${added} added` + (skipped ? `, ${skipped} skipped (a line needs “name, price, category”, or it is already on your list)` : '');
+  if (added && !skipped) $('#bulkText').value = '';
+};
 $('#svList').addEventListener('click', e => { const b = e.target.closest('[data-sv]'); if (!b) return; quick.splice(b.dataset.sv, 1); saveServices(); });
 
 async function loadClosings() {
@@ -880,7 +921,7 @@ const mineOn = d => tx.filter(t => t.date === d && t.uid === session.id);   // o
 function renderClose() {   // expected = my own saved sales; I type what I counted
   if (!session) return;
   const d = $('#cDate').value || today(), list = mineOn(d), ec = byMethod(list, 'Cash'), et = byMethod(list, 'Transfer');
-  $('#cExpected').innerHTML = statCard('Your cash sales', money(ec)) + statCard('Your transfer sales', money(et));
+   $('#cExpected').innerHTML = `<div class="shrow"><span>Your cash sales</span><b>${money(ec)}</b></div><div class="shrow"><span>Your transfer sales</span><b>${money(et)}</b></div>`;
   const cc = $('#cCash').value, ct = $('#cTr').value, el = $('#cResult');
   if (cc === '' && ct === '') { el.className = 'result'; el.textContent = 'Enter what you counted to see the difference.'; }
   else {
@@ -892,11 +933,11 @@ function renderClose() {   // expected = my own saved sales; I type what I count
     const by = {}; day(d).forEach(t => { const k = t.by || 'Unassigned'; (by[k] = by[k] || { n: 0, v: 0 }).n++; by[k].v += t.amount; });
     $('#cBy').innerHTML = Object.keys(by).length ? `<table style="min-width:0">${Object.entries(by).map(([k, s]) => `<tr><td>${esc(k)}</td><td class="num">${s.n} sales</td><td class="num"><b>${money(s.v)}</b></td></tr>`).join('')}</table>` : '<div class="empty">No sales on this day.</div>';
   }
-  $('#cHist').innerHTML = closings.length ? closings.map(c => {
+    $('#cHist').innerHTML = closings.length ? closings.map(c => {
     const a = part('Cash', String(c.counted_cash), c.expected_cash), b = part('Transfers', String(c.counted_transfer), c.expected_transfer);
     const col = a.diff < 0 || b.diff < 0 ? 'var(--red)' : a.diff > 0 || b.diff > 0 ? '#8a5a00' : 'var(--green)';
-    return `<tr><td>${fmtDate(c.close_date)}</td><td>${esc(c.closed_by)}</td><td class="num">${money(c.expected_cash + c.expected_transfer)}</td><td class="num">${money(c.counted_cash + c.counted_transfer)}</td><td style="color:${col}"><b>${a.text}<br>${b.text}</b></td><td>${esc(c.note || '')}</td></tr>`;
-  }).join('') : '<tr><td colspan="6" class="empty">No shifts closed yet.</td></tr>';
+    return `<div class="card shift"><div class="row"><b>${fmtDate(c.close_date)}</b><span style="color:var(--mute)">${esc(c.closed_by)}</span></div><div class="shrow"><span>Expected</span><b>${money(c.expected_cash + c.expected_transfer)}</b></div><div class="shrow"><span>Counted</span><b>${money(c.counted_cash + c.counted_transfer)}</b></div><div class="chk2" style="color:${col}">${a.text}<br>${b.text}</div>${c.note ? `<small>${esc(c.note)}</small>` : ''}</div>`;
+  }).join('') : '<div class="card"><div class="empty">No shifts closed yet.</div></div>';
 }
 ['#cDate', '#cCash', '#cTr'].forEach(s => $(s).addEventListener('input', renderClose));
 $('#cSave').onclick = () => {   // first ask "are you sure?", because a closed shift is permanent
