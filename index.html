@@ -191,14 +191,61 @@ h3.sub{font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(-
 .shift small{display:block;color:var(--mute);margin-top:8px}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
 .seg3 button{min-height:44px}
+.auth{grid-template-areas:"pitch form" "learn form";grid-template-rows:auto 1fr}
+.pitch{grid-area:pitch;padding-bottom:28px}
+.formside{grid-area:form;position:sticky;top:0;height:100vh;align-self:start}
+.learn{grid-area:learn;background:var(--navy);color:#b8c4e6;padding:0 56px 56px}
+.learn h2{color:#fff;margin:0 0 4px}
+.learn .lead{margin:0 0 14px}
+.learn h3.sub{color:#a9b8de}
+.seehow{align-self:flex-start;border:1px solid rgba(255,255,255,.3);background:none;color:#fff;border-radius:99px;padding:10px 18px;min-height:44px;font-weight:700;cursor:pointer}
+.demo{background:rgba(255,255,255,.07);border-radius:20px;padding:16px;max-width:460px}
+.dtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dt{position:relative;color:var(--ink)}
+.dc{display:none;position:absolute;top:8px;right:8px;font-style:normal;background:var(--blue);color:#fff;border-radius:99px;min-width:24px;padding:0 7px;text-align:center;font-size:.8rem;font-weight:800}
+.dt.has .dc{display:block}
+.dt.has{border-color:var(--blue);background:var(--blue-s)}
+.dtotal{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;color:#cdd6ee}
+.dtotal b{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;font-size:1.8rem;color:#fff}
+.dclear{border:0;background:none;color:#8fb2ff;font-weight:700;min-height:40px;padding:0;cursor:pointer}
+.steps{list-style:none;counter-reset:s;padding:0;margin:14px 0 0;display:grid;gap:12px;max-width:460px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:2px 14px;background:rgba(255,255,255,.07);border-radius:16px;padding:16px}
+.steps li::before{content:counter(s);grid-row:span 2;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800}
+.steps b{color:#fff}
+.who3{display:flex;flex-wrap:wrap;gap:8px}
+.who3 span{background:rgba(255,255,255,.1);border-radius:99px;padding:8px 14px;font-size:.88rem;color:#dfe6f7}
+@media(max-width:820px){
+ .auth{grid-template-areas:"pitch" "form" "learn";grid-template-rows:none;align-content:start}
+ .formside{position:static;height:auto;padding:24px 18px}
+ .learn{padding:30px 22px 48px}
+}
+a.lnk{display:inline-flex;align-items:center;text-decoration:none}
+.guide{margin-bottom:16px}
+.gbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.gbar i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .4s}
+.gcount{color:var(--mute);font-weight:600;font-size:.85rem;margin:8px 0 6px}
+.gstep{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.gstep div{flex:1;min-width:0}
+.gstep small{display:block;color:var(--mute)}
+.gck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff}
+.gstep.done .gck{background:var(--green);border-color:var(--green)}
+.gstep.done b{color:var(--mute);text-decoration:line-through}
+.seg.s3{grid-template-columns:repeat(3,1fr)}
+.seg.s3 span{padding:11px 4px;font-size:.9rem}
+.tag.Credit{background:#fff3d6;color:#8a5a00}
 </style>
 </head>
 <body>
   <div id="loader" role="status" aria-live="polite"><div class="breath"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span></div><p id="loaderText">Opening your shop…</p></div>
-<section class="auth" id="auth" data-m="login"><div class="pitch"><div class="brand" style="padding:0"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>Sales Manager</div>
-<h1>Know what your shop earned today.</h1><p>Record every sale in seconds and see cash, transfers and daily totals without a notebook.</p>
-<div class="tape" aria-hidden="true"><div><span>Photocopy x20</span><b>₦1,000</b></div><div><span>Passport photos</span><b>₦2,500</b></div><div><span>POS charge</span><b>₦1,000</b></div><div class="t"><b>Today</b><b>₦4,500</b></div></div></div>
-<div class="formside"><div><div class="tabs" id="authTabs"><button class="on" data-m="login" type="button">Log in</button><button data-m="signup" type="button">Create account</button><button data-m="join" type="button">Join with code</button></div>
+  <section class="auth" id="auth" data-m="login">
+ <div class="pitch">
+  <div class="brand" style="padding:0"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>Sales Manager</div>
+  <h1>Know what your shop earned today.</h1>
+  <p>Tap to record each sale. See your cash, your transfers and whether your till adds up, without a notebook.</p>
+  <button type="button" class="seehow" id="seeHow">See how it works ↓</button>
+  <div class="tape" aria-hidden="true"><div><span>Photocopy x20</span><b>₦1,000</b></div><div><span>Passport photos</span><b>₦2,500</b></div><div><span>POS charge</span><b>₦1,000</b></div><div class="t"><b>Today</b><b>₦4,500</b></div></div>
+ </div>
+ <div class="formside"><div><div class="tabs" id="authTabs"><button class="on" data-m="login" type="button">Log in</button><button data-m="signup" type="button">Create account</button><button data-m="join" type="button">Join with code</button></div>
 <form id="authForm"><h2 id="authTitle">Welcome back</h2>
 <div class="field" data-b><label for="aBiz">Business name</label><input id="aBiz" placeholder="e.g. Grace Print & Browse"></div>
 <div class="field" data-s><label for="aName">Your name</label><input id="aName" autocomplete="name"></div>
@@ -208,7 +255,29 @@ h3.sub{font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(-
 <p data-l style="margin:-8px 0 14px;text-align:right"><a href="#" id="forgot" style="color:var(--blue);font-weight:600;font-size:.88rem">Forgot password?</a></p>
 <p class="err" id="authErr" role="alert"></p>
 <button class="btn" id="authBtn" style="width:100%;justify-content:center">Log in</button>
-<p style="color:var(--mute);font-size:.82rem;margin-top:14px">Your sales are saved securely online and shared with your team.</p></form></div></div></section>
+<p style="color:var(--mute);font-size:.82rem;margin-top:14px">Your sales are saved securely online and shared with your team.</p></form></div></div>
+ <div class="learn" id="learn">
+  <h2>Try it. Tap an item.</h2>
+  <p class="lead">This is a demo, nothing is saved.</p>
+  <div class="demo">
+   <div class="dtiles" id="demoTiles">
+    <button type="button" class="tile dt" data-n="Fanta" data-price="250"><span>Fanta 50cl</span><b>₦250</b><i class="dc"></i></button>
+    <button type="button" class="tile dt" data-n="Gala" data-price="150"><span>Gala</span><b>₦150</b><i class="dc"></i></button>
+    <button type="button" class="tile dt" data-n="Indomie" data-price="200"><span>Indomie</span><b>₦200</b><i class="dc"></i></button>
+   </div>
+   <div class="dtotal"><span id="demoCount">Tap an item above</span><b id="demoTotal">₦0</b></div>
+   <button type="button" class="dclear" id="demoClear">Clear</button>
+  </div>
+  <h2 style="margin-top:34px">Ready in three steps</h2>
+  <ol class="steps">
+   <li><b>Add your items</b><span>Type your price list once, like Fanta 250 or Photocopy 50. Paste a whole list if you have many.</span></li>
+   <li><b>Tap to sell</b><span>Tap an item, enter how many, done. The total is worked out for you, so nobody types a price.</span></li>
+   <li><b>Close your shift</b><span>Count your till and see right away if cash and transfers match. Send the summary on WhatsApp.</span></li>
+  </ol>
+  <h3 class="sub">Made for small shops like</h3>
+  <div class="who3"><span>Snacks &amp; drinks</span><span>Provision stores</span><span>Print &amp; photocopy shops</span><span>Cyber cafés</span><span>Food items</span></div>
+ </div>
+</section>
 <div class="app" id="app" hidden>
  <aside class="side">
   <div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>Sales Manager</div>
@@ -221,6 +290,7 @@ h3.sub{font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(-
    <!-- DASHBOARD -->
   <section class="view" id="v-dashboard">
    <div class="top"><div><h1 id="greet"></h1><p id="todayLabel"></p></div></div>
+    <div id="guide"></div>
    <div id="stats"></div>
    <div class="actions">
     <a href="#record" class="act"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Sell</a>
@@ -230,7 +300,7 @@ h3.sub{font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(-
    <div class="grid two">
     <div class="card"><h2>Last 7 days</h2><div id="dashChart"></div></div>
     <div class="card"><h2>Recent sales</h2><div id="recent"></div></div>
-    <div class="card" style="grid-column:1/-1"><h2>Today by employee</h2><div id="byStaff"></div></div>
+    <div class="card" style="grid-column:1/-1" id="byStaffCard"><h2>Today by employee</h2><div id="byStaff"></div></div>
    </div>
   </section>
 
@@ -245,8 +315,9 @@ h3.sub{font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(-
      <div class="field"><label for="fService">Service</label><input id="fService" list="services" placeholder="e.g. Photocopy" required><datalist id="services"></datalist></div>
      <div class="field"><label for="fQty">How many (for your records)</label><input id="fQty" type="number" min="1" value="1" inputmode="numeric"></div>
      <div class="field"><label for="fAmount" id="amtLabel">Amount paid</label><input id="fAmount" type="number" min="1" step="any" inputmode="decimal" placeholder="0" required></div>
-     <div class="field"><label>Payment method</label>
-      <div class="seg"><label><input type="radio" name="method" value="Cash" checked><span>Cash</span></label><label><input type="radio" name="method" value="Transfer"><span>Transfer</span></label></div></div>
+          <div class="field"><label>Payment method</label>
+      <div class="seg s3"><label><input type="radio" name="method" value="Cash" checked><span>Cash</span></label><label><input type="radio" name="method" value="Transfer"><span>Transfer</span></label><label><input type="radio" name="method" value="Credit"><span>On credit</span></label></div></div>
+     <div class="field" id="fCustBox" hidden><label for="fCust">Customer name</label><input id="fCust" list="debtors" placeholder="Who is taking it on credit?" autocomplete="off"></div>
      <button class="btn" type="submit" style="width:100%;justify-content:center">Save Sale</button>
     </form>
    </details>
@@ -258,7 +329,7 @@ h3.sub{font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(-
    <div class="sumbar"><span>Total shown</span><b id="txTotal"></b></div>
    <div class="card"><div class="filters2">
      <input id="qSearch" type="search" placeholder="Search service, amount or employee" aria-label="Search">
-     <select id="qMethod" aria-label="Payment method"><option value="">All methods</option><option>Cash</option><option>Transfer</option></select>
+     <select id="qMethod" aria-label="Payment method"><option value="">All methods</option><option>Cash</option><option>Transfer</option><option>Credit</option></select>
      <div><label for="qFrom">From</label><input id="qFrom" type="date"></div>
      <div><label for="qTo">To</label><input id="qTo" type="date"></div>
    </div></div>
@@ -292,7 +363,7 @@ h3.sub{font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(-
      <div class="field"><label for="cNote">Note (optional)</label><input id="cNote" placeholder="e.g. paid for ink from the till"></div>
      <div class="stack"><button class="btn" id="cSave" type="button">Close my shift</button><button class="btn ghost" id="cShare" type="button">Share on WhatsApp</button></div>
     </div>
-    <div class="card own"><h2>Sales that day, by employee</h2><div id="cBy"></div></div>
+    <div class="card own" id="cByCard"><h2>Sales that day, by employee</h2><div id="cBy"></div></div>
    </div>
    <h3 class="sub" style="margin-top:24px">Recent shifts</h3>
    <div id="cHist"></div>
@@ -340,17 +411,46 @@ h3.sub{font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(-
 <div id="sync" role="status"></div>
 <div id="toast" role="status"></div>
 
+<datalist id="debtors"></datalist>
 <dialog id="qsDlg"><h2 id="qsName"></h2>
  <div class="step"><button id="qsMinus" type="button" aria-label="One less">−</button><input id="qsQty" type="number" min="1" value="1" inputmode="numeric" aria-label="Quantity"><button id="qsPlus" type="button" aria-label="One more">+</button></div>
  <div class="qtotal" id="qsTotal"></div>
- <div class="seg"><label><input type="radio" name="qm" value="Cash" checked><span>Cash</span></label><label><input type="radio" name="qm" value="Transfer"><span>Transfer</span></label></div>
+  <div class="seg s3"><label><input type="radio" name="qm" value="Cash" checked><span>Cash</span></label><label><input type="radio" name="qm" value="Transfer"><span>Transfer</span></label><label><input type="radio" name="qm" value="Credit"><span>On credit</span></label></div>
+ <div class="field" id="qsCustBox" hidden style="margin-top:12px"><label for="qsCust">Customer name</label><input id="qsCust" list="debtors" placeholder="Who is taking it on credit?" autocomplete="off"></div>
  <div class="acts"><button class="btn ghost" id="qsCancel" type="button">Cancel</button><button class="btn" id="qsOk" type="button">Record</button></div></dialog>
-<dialog id="editDlg"><form method="dialog" id="editForm"><h2>Edit transaction</h2>
- <div class="field"><label>Date</label><input type="date" id="eDate" required></div>
- <div class="field"><label>Service</label><input id="eService" required></div>
- <div class="field"><label>Amount paid</label><input type="number" id="eAmount" min="1" step="any" required></div>
- <div class="field"><label>Payment method</label><select id="eMethod"><option>Cash</option><option>Transfer</option></select></div>
- <div class="acts"><button class="btn ghost" type="button" id="eCancel">Cancel</button><button class="btn" type="submit">Save changes</button></div></form></dialog>
+<dialog id="editDlg">
+  <form method="dialog" id="editForm">
+    <h2>Edit transaction</h2>
+
+    <div class="field">
+      <label for="eDate">Date</label>
+      <input type="date" id="eDate" required>
+    </div>
+
+    <div class="field">
+      <label for="eService">Service</label>
+      <input id="eService" required>
+    </div>
+
+    <div class="field">
+      <label for="eAmount">Amount paid</label>
+      <input type="number" id="eAmount" min="1" step="any" required>
+    </div>
+
+    <div class="field">
+      <label for="eMethod">Payment method</label>
+      <select id="eMethod">
+        <option>Cash</option>
+        <option>Transfer</option>
+      </select>
+    </div>
+
+    <div class="acts">
+      <button class="btn ghost" type="button" id="eCancel">Cancel</button>
+      <button class="btn" type="submit">Save changes</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="impDlg"><h2>Import past sales</h2><p style="color:var(--mute);margin:0 0 12px">Choose a CSV file with the columns Date, Service, Amount, Method (Cash or Transfer). Dates like 2026-10-31 or 31/10/2026 both work.</p>
  <button class="btn ghost sm" id="tplBtn" type="button">Download template</button>
  <div class="field" style="margin-top:14px"><input type="file" id="impFile" accept=".csv,text/csv"></div><p id="impMsg" style="font-weight:600"></p>
@@ -441,6 +541,7 @@ function renderDashboard() {
     ? chart(days.map((d, i) => ({ label: new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short' }), value: vals[i] })))
     : '<div class="empty">Your week will show up here after your first sales.</div>';
   const by = {}; t.forEach(x => { const k = x.by || 'Unassigned'; (by[k] = by[k] || { n: 0, v: 0 }).n++; by[k].v += x.amount; });
+  $('#byStaffCard').hidden = Object.keys(by).length < 2;
   $('#byStaff').innerHTML = Object.keys(by).length ? `<table style="min-width:0">${Object.entries(by).sort((a, b) => b[1].v - a[1].v).map(([k, s]) => `<tr><td>${esc(k)}</td><td class="num">${s.n} sales</td><td class="num pos"><b>${money(s.v)}</b></td></tr>`).join('')}</table>` : '<div class="empty">No sales recorded today.</div>';
   const recent = sorted(tx).slice(0, 6);
   $('#recent').innerHTML = recent.length ? `<table style="min-width:0">${recent.map(x => `<tr><td>${esc(x.service)}${x.qty > 1 ? ' × ' + x.qty : ''}<br><small style="color:var(--mute)">${fmtDate(x.date)} · ${x.method}</small></td><td class="num pos"><b>${money(x.amount)}</b></td></tr>`).join('')}</table>` : '<div class="empty">No sales yet. Tap Sell to record your first one.</div>';
@@ -449,10 +550,10 @@ const sorted = list => [...list].sort((a, b) => b.date.localeCompare(a.date));  
 
 function filtered() {
   const q = $('#qSearch').value.trim().toLowerCase(), from = $('#qFrom').value, to = $('#qTo').value, m = $('#qMethod').value;
-  return sorted(tx).filter(x => (isOwner() || x.uid === session.id) && (!q || (x.service + ' ' + (x.by || '')).toLowerCase().includes(q) || String(x.amount).includes(q)) && (!from || x.date >= from) && (!to || x.date <= to) && (!m || x.method === m));
+  return sorted(tx).filter(x => (isOwner() || x.uid === session.id) && (!q || (x.service + ' ' + (x.by || '') + ' ' + (x.customer || '')).toLowerCase().includes(q) || String(x.amount).includes(q)) && (!from || x.date >= from) && (!to || x.date <= to) && (!m || x.method === m));
 }
 const dayLabel = d => d === today() ? 'Today' : d === addDays(today(), -1) ? 'Yesterday' : new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-const saleCard = x => `<div class="sale"><div class="sl"><b>${esc(x.service)}${x.qty > 1 ? ' × ' + x.qty : ''}</b><small>${esc(x.by || '—')} <span class="tag ${x.method}">${x.method}</span></small></div><div class="sr"><b>${money(x.amount)}</b><span class="sa"><button type="button" class="lnk" data-edit="${x.id}">Edit</button><button type="button" class="lnk red" data-del="${x.id}">Delete</button></span></div></div>`;
+const saleCard = x => `<div class="sale"><div class="sl"><b>${esc(x.service)}${x.qty > 1 ? ' × ' + x.qty : ''}</b><small>${esc(x.by || '—')} <span class="tag ${x.method}">${x.method === 'Credit' ? 'On credit' : x.method}</span>${x.customer ? ' · ' + esc(x.customer) : ''}</small></div><div class="sr"><b>${money(x.amount)}</b><span class="sa">${x.method === 'Credit' ? '' : `<button type="button" class="lnk" data-edit="${x.id}">Edit</button>`}<button type="button" class="lnk red" data-del="${x.id}">Delete</button></span></div></div>`;
 function renderTransactions() {
   const list = filtered(), groups = {};
   list.forEach(x => (groups[x.date] = groups[x.date] || []).push(x));   // one bucket per day; the list is already newest first
@@ -491,8 +592,29 @@ function renderChrome() {   // things shown on every page
   $('#bizName').textContent = $('#bizName2').textContent = settings.business; document.title = settings.business + ' · Sales Manager';
   $('#amtLabel').textContent = `Amount paid (${settings.currency})`;
   $('#services').innerHTML = [...new Set(tx.map(x => x.service))].sort().map(s => `<option value="${esc(s)}">`).join('');
+  $('#debtors').innerHTML = [...new Set(tx.map(x => x.customer).filter(Boolean))].sort().map(c => `<option value="${esc(c)}">`).join('');
 }
-const refresh = () => { renderChrome(); renderDashboard(); renderTransactions(); renderReports(); renderChips(); renderClose(); };
+let hasInvite = false;   // has the owner ever made an employee code?
+function renderGuide() {   // first-time checklist for the owner, worked out fresh from the data every time
+  const box = $('#guide');
+  if (!session || !isOwner() || load(mine('hideguide'), false)) { box.innerHTML = ''; return; }
+  const solo = load(mine('solo'), false);   // "I work alone" counts the employee step as done
+  const steps = [
+    { done: quick.length > 0, title: 'Add your items', hint: 'Type your price list once, or paste many at a time.', go: '#settings', cta: 'Add items' },
+    { done: tx.length > 0, title: 'Record your first sale', hint: 'Tap an item, enter how many, done.', go: '#record', cta: 'Sell' },
+    { done: hasInvite || solo, title: 'Invite an employee', hint: 'Make a short code for each person who sells for you.', go: '#settings', cta: 'Create code', skip: true },
+    { done: closings.length > 0, title: 'Close your first shift', hint: 'Count your till at the end of the day.', go: '#close', cta: 'Close shift' }
+  ];
+  const n = steps.filter(s => s.done).length;
+  if (n === steps.length) { box.innerHTML = ''; return; }   // everything done: the card goes away by itself
+  box.innerHTML = `<div class="card guide"><div class="row"><h2>Get set up</h2><button type="button" class="lnk" id="guideHide">Hide</button></div><div class="gbar"><i style="width:${n / steps.length * 100}%"></i></div><p class="gcount">${n} of ${steps.length} done</p>${steps.map(s => `<div class="gstep ${s.done ? 'done' : ''}"><span class="gck">${s.done ? '✓' : ''}</span><div><b>${s.title}</b>${s.done ? '' : `<small>${s.hint}</small>`}${s.skip && !s.done ? '<button type="button" class="lnk" data-solo style="padding-left:0">I work alone</button>' : ''}</div>${s.done ? '' : `<a class="lnk" href="${s.go}">${s.cta}</a>`}</div>`).join('')}</div>`;
+}
+$('#guide').addEventListener('click', e => {
+  if (e.target.closest('#guideHide')) { save(mine('hideguide'), true); renderGuide(); }
+  if (e.target.closest('[data-solo]')) { save(mine('solo'), true); renderGuide(); }
+});
+
+const refresh = () => { renderChrome(); renderDashboard(); renderTransactions(); renderReports(); renderChips(); renderClose(); renderGuide(); };
 
 /* ===== F. NAVIGATION: the URL hash (#dashboard) decides which page is visible ===== */
 const PAGES = [['dashboard', 'Dashboard', '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'],
@@ -527,11 +649,12 @@ function toast(msg, ms = 2400) { const t = $('#toast'); t.textContent = msg; t.c
 
 $('#saleForm').addEventListener('submit', e => {
   e.preventDefault();
-  const amount = parseFloat($('#fAmount').value), service = $('#fService').value.trim();
+  const amount = parseFloat($('#fAmount').value), service = $('#fService').value.trim(), method = document.querySelector('[name=method]:checked').value, customer = $('#fCust').value.trim();
   if (!service || !(amount > 0)) return toast('Enter a service and an amount');
-  tx.unshift({ id: 't' + Date.now(), date: $('#fDate').value || today(), service, amount, method: document.querySelector('[name=method]:checked').value, by: session.name, uid: session.id, qty: Math.max(1, parseInt($('#fQty').value) || 1) });   // remember who recorded it
+  if (method === 'Credit' && !customer) return toast('Enter the customer’s name');
+  tx.unshift({ id: 't' + Date.now(), date: $('#fDate').value || today(), service, amount, qty: Math.max(1, parseInt($('#fQty').value) || 1), method, customer: method === 'Credit' ? customer : null, by: session.name, uid: session.id });
   persist(); refresh();
-  e.target.reset(); $('#fDate').value = today();   // clear form, keep date on today
+  e.target.reset(); syncCust(); $('#fDate').value = today();   // clear form, keep date on today
   toast('Sale saved ✓'); $('#fService').focus();
 });
 
@@ -602,8 +725,8 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const isUuid = s => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(s);
 const mine = k => 'sm_' + k + '_' + (session ? session.id : 'x');   // storage keys are per person
 let synced = new Map(), outbox = [], flushing = false;
-const toRow = t => ({ id: t.id, business_id: session.biz, user_id: t.uid || session.id, recorded_by: t.by || session.name, sale_date: t.date, service: t.service, amount: t.amount, method: t.method, qty: t.qty || 1 });
-const fromRow = r => ({ id: r.id, date: r.sale_date, service: r.service, amount: Number(r.amount), method: r.method, by: r.recorded_by, uid: r.user_id, qty: r.qty || 1 });
+const toRow = t => ({ id: t.id, business_id: session.biz, user_id: t.uid || session.id, recorded_by: t.by || session.name, sale_date: t.date, service: t.service, amount: t.amount, method: t.method, qty: t.qty || 1, customer: t.customer || null, kind: t.kind || 'sale' });
+const fromRow = r => ({ id: r.id, date: r.sale_date, service: r.service, amount: Number(r.amount), method: r.method, by: r.recorded_by, uid: r.user_id, qty: r.qty || 1, customer: r.customer || null, kind: r.kind || 'sale' });
 const netErr = e => !navigator.onLine || /fetch|network|load failed/i.test((e && e.message) || '');
 function showSync() {
   const el = $('#sync'), n = outbox.length;
@@ -712,6 +835,7 @@ async function enter() {   // after login: load business, settings and sales (or
   tx = list || load(mine('cache'), []);
   synced = new Map(tx.map(t => [t.id, JSON.stringify(t)])); save(mine('cache'), tx); showSync();
   closings = []; loadClosings();
+    if (isOwner()) db.from('sm_invites').select('code', { count: 'exact', head: true }).then(({ count }) => { hasInvite = count > 0; renderGuide(); });   // just counts the rows, downloads none
   $('#av').textContent = session.name.charAt(0).toUpperCase(); $('#uName').textContent = session.name + (isOwner() ? ' · Owner' : ' · Staff');
     $('#av2').textContent = session.name.charAt(0).toUpperCase(); $('#uName2').textContent = session.name;
   $('#auth').hidden = true; $('#app').hidden = false; $('#authForm').reset(); $('#fDate').value = today(); $('#cDate').value = today();
@@ -814,7 +938,7 @@ $('#invAdd').onclick = async () => {
   if (!label) return toast('Enter the employee’s name');
   const { data, error } = await db.rpc('sm_create_invite', { emp_label: label });   // runs the database function and returns the new code
   if (error) return toast(error.message);
-  $('#invName').value = ''; renderInvites(); toast('Code created: ' + data);
+   hasInvite = true; renderGuide(); $('#invName').value = ''; renderInvites(); toast('Code created: ' + data);
 };
 $('#invList').addEventListener('click', async e => {
   const b = e.target.closest('[data-inv]'); if (!b) return;
@@ -870,7 +994,7 @@ $('#chips').addEventListener('click', e => {
   const b = e.target.closest('.tile'); if (!b) return;
   qsItem = quick[b.dataset.i];
   $('#qsName').textContent = qsItem.name + ' · ' + money(qsItem.price);
-  $('#qsQty').value = 1; document.querySelector('[name=qm][value=Cash]').checked = true;
+  $('#qsQty').value = 1; $('#qsCust').value = ''; document.querySelector('[name=qm][value=Cash]').checked = true; syncCust();
   qsUpdate(); $('#qsDlg').showModal(); $('#qsQty').select();   // select() so typing replaces the 1
 });
 $('#qsMinus').onclick = () => { $('#qsQty').value = Math.max(1, qsQty() - 1); qsUpdate(); };
@@ -878,14 +1002,20 @@ $('#qsPlus').onclick = () => { $('#qsQty').value = qsQty() + 1; qsUpdate(); };
 $('#qsQty').addEventListener('input', qsUpdate);
 $('#qsCancel').onclick = () => $('#qsDlg').close();
 $('#qsOk').onclick = () => {
-  const qty = qsQty();
-  tx.unshift({ id: 't' + Date.now(), date: today(), service: qsItem.name, qty, amount: qsItem.price * qty, method: document.querySelector('[name=qm]:checked').value, by: session.name, uid: session.id });
-  persist(); refresh(); $('#qsDlg').close(); toast(`${qsItem.name} × ${qty} recorded ✓`);
+  const qty = qsQty(), method = document.querySelector('[name=qm]:checked').value, customer = $('#qsCust').value.trim();
+  if (method === 'Credit' && !customer) return toast('Enter the customer’s name');
+  tx.unshift({ id: 't' + Date.now(), date: today(), service: qsItem.name, qty, amount: qsItem.price * qty, method, customer: method === 'Credit' ? customer : null, by: session.name, uid: session.id });
+  persist(); refresh(); $('#qsDlg').close(); toast(`${qsItem.name} × ${qty} ` + (method === 'Credit' ? `on credit for ${customer} ✓` : 'recorded ✓'));
 };
 $('#fQty').addEventListener('input', setAmount);
 $('#fAmount').addEventListener('input', () => { unit = null; });   // typing your own amount switches auto-pricing off
 $('#fService').addEventListener('input', () => { unit = null; });
 $('#saleForm').addEventListener('submit', () => { unit = null; });
+function syncCust() {   // the customer-name box only appears when "On credit" is chosen
+  $('#qsCustBox').hidden = document.querySelector('[name=qm]:checked').value !== 'Credit';
+  $('#fCustBox').hidden = document.querySelector('[name=method]:checked').value !== 'Credit';
+}
+document.querySelectorAll('[name=qm],[name=method]').forEach(r => r.addEventListener('change', syncCust));
 async function saveServices() {
   const { error } = await db.from('sm_businesses').update({ services: quick }).eq('id', session.biz);
   if (error) toast('Could not save services: ' + error.message);
@@ -938,6 +1068,7 @@ function renderClose() {   // expected = my own saved sales; I type what I count
   if (isOwner()) {   // the owner also sees every employee's sales for that day
     const by = {}; day(d).forEach(t => { const k = t.by || 'Unassigned'; (by[k] = by[k] || { n: 0, v: 0 }).n++; by[k].v += t.amount; });
     $('#cBy').innerHTML = Object.keys(by).length ? `<table style="min-width:0">${Object.entries(by).map(([k, s]) => `<tr><td>${esc(k)}</td><td class="num">${s.n} sales</td><td class="num"><b>${money(s.v)}</b></td></tr>`).join('')}</table>` : '<div class="empty">No sales on this day.</div>';
+    $('#cByCard').hidden = Object.keys(by).length < 2;
   }
     $('#cHist').innerHTML = closings.length ? closings.map(c => {
     const a = part('Cash', String(c.counted_cash), c.expected_cash), b = part('Transfers', String(c.counted_transfer), c.expected_transfer);
@@ -972,7 +1103,21 @@ $('#cShare').onclick = () => {
   const line = (name, counted, expected) => { const x = counted - expected; return `${name}: expected ${money(expected)}, counted ${money(counted)} (` + (x === 0 ? 'balanced ✓' : x < 0 ? `short by ${money(-x)}` : `over by ${money(x)}`) + ')'; };
   share(`${settings.business}: ${session.name} closed shift ${fmtDate(d)}\n${line('Cash', cc, ec)}\n${line('Transfers', ct, et)}`);
 };
-
+/* ===== N. LOGIN PAGE DEMO: a pretend sale, nothing is saved ===== */
+const demo = {};   // item name -> how many times it was tapped
+function drawDemo() {
+  let items = 0, total = 0;
+  document.querySelectorAll('.dt').forEach(b => {
+    const q = demo[b.dataset.n] || 0;
+    items += q; total += q * Number(b.dataset.price);
+    b.classList.toggle('has', q > 0); b.querySelector('.dc').textContent = q;
+  });
+  $('#demoCount').textContent = items ? `${items} ${items === 1 ? 'item' : 'items'}` : 'Tap an item above';
+  $('#demoTotal').textContent = '₦' + total.toLocaleString('en-NG');   // not money(): it needs settings, which only exist after login
+}
+$('#demoTiles').addEventListener('click', e => { const b = e.target.closest('.dt'); if (!b) return; demo[b.dataset.n] = (demo[b.dataset.n] || 0) + 1; drawDemo(); });
+$('#demoClear').onclick = () => { for (const k in demo) delete demo[k]; drawDemo(); };
+$('#seeHow').onclick = () => $('#learn').scrollIntoView({ behavior: 'smooth' });
 /* ===== START: log straight in if there is already a saved login ===== */
 setMode('login');
 db.auth.getSession()
